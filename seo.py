@@ -1309,11 +1309,12 @@ var feats=[].slice.call(root.querySelectorAll('.wt-feature'));
 var filters=document.getElementById('wt-filters'),note=document.getElementById('wt-note'),empty=document.getElementById('wt-empty');
 var q=document.getElementById('wt-q'),head=document.getElementById('wt-listtitle');
 var CATS=JSON.parse(root.getAttribute('data-cats'));
-var st={tab:'life',cat:'전체',q:''};
-var p=new URLSearchParams(location.search);if(p.get('tab')==='buzz')st.tab='buzz';if(p.get('q')){st.q=p.get('q').trim();q.value=st.q;}
+var FIRST=root.getAttribute('data-first')==='buzz'?'buzz':'life';
+var st={tab:FIRST,cat:'전체',q:''};
+var p=new URLSearchParams(location.search);if(p.get('tab')==='buzz'||p.get('tab')==='life')st.tab=p.get('tab');if(p.get('q')){st.q=p.get('q').trim();q.value=st.q;}
 function norm(s){return String(s||'').toLowerCase().replace(/\\s+/g,'');}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function sync(){try{var u=new URL(location.href);st.q?u.searchParams.set('q',st.q):u.searchParams.delete('q');st.tab==='buzz'?u.searchParams.set('tab','buzz'):u.searchParams.delete('tab');history.replaceState(null,'',u);}catch(e){}}
+function sync(){try{var u=new URL(location.href);st.q?u.searchParams.set('q',st.q):u.searchParams.delete('q');st.tab!==FIRST?u.searchParams.set('tab',st.tab):u.searchParams.delete('tab');history.replaceState(null,'',u);}catch(e){}}
 function render(){
  var nq=norm(st.q);
  tabs.forEach(function(b){var on=b.getAttribute('data-tab')===st.tab;b.setAttribute('role','tab');b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
@@ -1416,7 +1417,8 @@ def _wt_block(items):
     chips_src = [it["name"] for it in items[:4]]
     chips = "".join(f'<button type="button" class="wt-chip" data-q="{_sk_e(c)}">{_sk_e(c)}</button>' for c in chips_src)
     return (WT_MARK + WT_CSS
-        + f'<div class="wt" id="wt" data-cats=\'{_sk_e(json.dumps(cats, ensure_ascii=False))}\'>'
+        # 가장 최근에 올린 글이 있는 탭을 먼저 열어요.
+        + f'<div class="wt" id="wt" data-first="{max(items, key=lambda it: str(it["date"]))["tab"]}" data-cats=\'{_sk_e(json.dumps(cats, ensure_ascii=False))}\'>'
         + '<p class="wt-eyebrow">이름은 봤는데, 무슨 일인지 모를 때</p>'
         + '<h1>오늘 뜬 이슈,<br>1분이면 따라잡아요</h1>'
         + '<form class="wt-search" id="wt-form" role="search"><label class="sr" for="wt-q">궁금한 이슈 검색</label>'

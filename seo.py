@@ -1398,12 +1398,12 @@ WT_LIFE_CATS = {"생활·경제", "소비·쇼핑", "생활", "교통", "돈·�
 WT_TABS = {"life": "생활", "buzz": "화제"}
 
 WT_CSS = """<style>
-/* 이 페이지만 쓰는 색 (연한 그레이). 배경 --bg, 글씨 --text, 버튼 --wt-btn, 고른 탭 --wt-on, 답 상자 --wt-box, 사진 없는 카드 --wt-tile */
+/* 이 페이지만 쓰는 색 (연한 그레이 + 작은 노랑 포인트). 포인트 색은 --wt-point. 배경 --bg, 글씨 --text, 버튼 --wt-btn, 고른 탭 --wt-on, 답 상자 --wt-box, 사진 없는 카드 --wt-tile */
 html[data-theme=light],html:not([data-theme]){--bg:#FCFBFA;--card:#fff;--text:#3D3C3B;--sub:#6B6A68;--line:#EBEBEA;--soft:#F3F3F2}
 /* 로고: 홈(site/index.html)과 똑같이 */
 html:not([data-theme=dark]) .logo a{color:#1F2A30}
 html:not([data-theme=dark]) .logo span{color:#0B74B8;background:linear-gradient(transparent 58%,#FFF06A 58%);padding:0 1px}
-.wt{--wt-red-text:#6A6763;--wt-teal:#4A4947;--wt-box:#F6F6F5;--wt-btn:#E6E5E3;--wt-on:#F3F3F2;--wt-edge:#DDDCDA;--wt-input:#D5D5D4;--wt-tile:#E6E5E3;--wt-tile-text:#3D3C3B}
+.wt{--wt-point:#EEFFC4;--wt-red-text:#6A6763;--wt-teal:#4A4947;--wt-box:#F6F6F5;--wt-btn:#E6E5E3;--wt-on:#F3F3F2;--wt-edge:#DDDCDA;--wt-input:#D5D5D4;--wt-tile:#E6E5E3;--wt-tile-text:#3D3C3B}
 html[data-theme=dark] .wt{--wt-red-text:#C9C6C0;--wt-teal:#D8D5CF;--wt-box:#24272C;--wt-btn:#3A3D43;--wt-on:#2C2F35;--wt-edge:#6B6F77;--wt-input:#6B6F77;--wt-tile:#33363C;--wt-tile-text:#ECEEF1}
 .wt{padding-bottom:8px}
 .wt-eyebrow{margin:18px 0 0;font-size:.8125rem;font-weight:700;color:var(--wt-red-text)}
@@ -1419,6 +1419,7 @@ html[data-theme=dark] .wt{--wt-red-text:#C9C6C0;--wt-teal:#D8D5CF;--wt-box:#2427
 .wt .sk-tabs b{font-weight:900;font-size:1.0625rem}
 .wt .sk-tabs small{font-size:.6875rem;color:var(--sub)}
 .wt .sk-tabs button[aria-selected=true]{background:var(--wt-on);border-color:var(--wt-edge)}
+.wt .sk-tabs button[aria-selected=true] b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--wt-point);box-shadow:0 0 0 1px rgba(61,60,59,.28);vertical-align:.12em}
 .wt-feature{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;color:var(--text)}
 .wt-feature[hidden],.wt-item[hidden]{display:none}
 .wt-tile{position:relative;background:var(--wt-tile);color:var(--wt-tile-text);display:flex;align-items:flex-end;padding:14px 16px;font-weight:900;letter-spacing:-.03em;overflow:hidden;background-size:cover;background-position:center}
@@ -1428,8 +1429,8 @@ html[data-theme=dark] .wt{--wt-red-text:#C9C6C0;--wt-teal:#D8D5CF;--wt-box:#2427
 .wt-tile.has-img{background-position:center 20%}
 .wt-feature .wt-tile.has-img{height:auto;aspect-ratio:16/9}
 .wt-item .wt-tile[style*="-lead.png"]{background-position:right center}
-.wt-badge{position:absolute;top:12px;left:12px;background:#F6E7BF;color:#383735;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:0}
-.wt-life .wt-badge{background:#fff;color:#383735}
+.wt-badge{position:absolute;top:12px;left:12px;background:var(--wt-point);color:#2B2A29;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:0}
+.wt-life .wt-badge{background:var(--wt-point);color:#2B2A29}
 .wt-fbody{padding:14px 16px 16px}
 .wt-meta{display:block;margin:0;font-size:.75rem;color:var(--sub)}
 .wt-feature h2{margin:6px 0 0;font-weight:800;font-size:1.1875rem;line-height:1.38;letter-spacing:-.02em}
@@ -1457,9 +1458,9 @@ html[data-theme=dark] .wt{--wt-red-text:#C9C6C0;--wt-teal:#D8D5CF;--wt-box:#2427
 .wt-empty{padding:18px 16px;margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:14px;font-size:.875rem;line-height:1.6}
 .wt-empty a{color:var(--wt-red-text);font-weight:700}
 .wt-side{margin:22px 0 0;display:block;background:#3F3E3C;color:#F2F2F2;border-radius:18px;padding:18px}
-.wt-side b{font-weight:900;font-size:1.25rem;color:#FF4F9A}
-.wt-side p{margin:6px 0 0;font-size:.8125rem;color:#C4C4CC;line-height:1.5}
-.wt-side span{display:inline-block;margin-top:10px;font-size:.8125rem;font-weight:700;color:#D6FF3F}
+.wt-side b{font-weight:900;font-size:1.25rem;color:#EEFFC4}
+.wt-side p{margin:6px 0 0;font-size:.8125rem;color:#D0CFCC;line-height:1.5}
+.wt-side span{display:inline-block;margin-top:10px;font-size:.8125rem;font-weight:700;color:#F3F3F2}
 .wt-rules{margin:22px 0 0;padding:16px;border-radius:14px;background:var(--soft);font-size:.8125rem;line-height:1.65;color:var(--sub)}
 .wt-rules b{display:block;color:var(--text);margin-bottom:4px}
 </style>"""

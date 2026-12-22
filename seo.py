@@ -535,7 +535,7 @@ def build_days(daily, explains, now_iso):
 CAL_FILE = ROOT / "calendar.md"
 MON_DIR = SITE / "m"
 CAL_MIN_INDEX = 3   # 이 개수 이상 적힌 달만 검색에 내보내요
-CAL_FIELDS = {"날짜": "date", "분류": "cat", "대상": "who", "내용": "body", "출처": "source"}
+CAL_FIELDS = {"날짜": "date", "종료": "end", "주소": "addr", "바로가기": "go", "분류": "cat", "대상": "who", "내용": "body", "출처": "source"}
 
 
 def read_calendar():
@@ -544,10 +544,18 @@ def read_calendar():
     out = []
     for block in re.split(r"^##\s+", CAL_FILE.read_text(encoding="utf-8"), flags=re.M)[1:]:
         lines = block.splitlines()
-        it = {"title": lines[0].strip(), "date": "", "cat": "", "who": "", "body": "", "source": []}
+        it = {"title": lines[0].strip(), "date": "", "end": "", "addr": "", "go": "", "detail": [], "cat": "", "who": "", "body": "", "source": []}
         cur = None
         for ln in lines[1:]:
-            m = re.match(r"^\s*(날짜|분류|대상|내용|출처)\s*[:：]\s*(.*)$", ln)
+            h3 = re.match(r"^###\s+(.+)$", ln)      # ### 소제목 → 상세 페이지 내용
+            if h3:
+                it["detail"].append((h3.group(1).strip(), []))
+                continue
+            if it["detail"]:
+                if ln.strip():
+                    it["detail"][-1][1].append(ln.strip())
+                continue
+            m = re.match(r"^\s*(날짜|종료|주소|바로가기|분류|대상|내용|출처)\s*[:：]\s*(.*)$", ln)
             if m:
                 cur, val = CAL_FIELDS[m.group(1)], m.group(2).strip()
                 if cur == "source":
@@ -559,7 +567,9 @@ def read_calendar():
             elif cur == "body" and ln.strip():
                 it["body"] += " " + ln.strip()
         it["date"] = (re.match(r"\d{4}-\d{2}(-\d{2})?", it["date"]) or [""])[0]
-        blob = " ".join([it["title"], it["who"], it["body"]])
+        it["end"] = (re.match(r"\d{4}-\d{2}-\d{2}", it["end"]) or [""])[0]      # 끝나는 날 (없어도 돼요)
+        it["addr"] = re.sub(r"[^a-z0-9-]+", "-", it["addr"].lower()).strip("-")
+        blob = " ".join([it["title"], it["who"], it["body"]] + [h + " ".join(b) for h, b in it["detail"]])
         if "[확인 필요" in blob:
             print(f"[달력] '{it['title']}' 에 [확인 필요] 가 남아 있어서 올리지 않았어요.")
             continue
@@ -567,6 +577,13 @@ def read_calendar():
             out.append(it)
     out.sort(key=lambda x: (x["date"][:7], x["date"] if len(x["date"]) == 10 else x["date"] + "-99"))
     return out
+
+
+def cal_link(it):
+    """달력에서 눌렀을 때 열 주소: 상세 내용이 있으면 그 일정만의 페이지, 없으면 월별 페이지의 해당 자리"""
+    if it["detail"]:
+        return (it["addr"] or slug(it["title"])) + ".html"
+    return f'{it["date"][:7]}.html#{slug(it["title"])}'
 
 
 def cal_past(title):
@@ -582,12 +599,13 @@ def cal_past(title):
 def cal_when(it, today):
     """날짜 표시와 D-day 글자"""
     d = it["date"]
+    ended = bool(it["end"]) and it["end"] >= d and today > it["end"]      # 종료일 다음 날부터 '마감'
     if len(d) == 7:
-        return f"{int(d[5:])}월 중", "이달 중"
+        return f"{int(d[5:])}월 중", "마감" if ended else "이달 중"
     dt = datetime.strptime(d, "%Y-%m-%d")
     left = (dt.date() - datetime.strptime(today, "%Y-%m-%d").date()).days
     label = f"{dt.month}월 {dt.day}일 ({WEEK[dt.weekday()]})"
-    return label, ("오늘" if left == 0 else f"D-{left}" if left > 0 else cal_past(it["title"]))
+    return label, ("오늘" if left == 0 else f"D-{left}" if left > 0 else "마감" if ended else cal_past(it["title"]))
 
 
 def calendar_home(today, n=5):
@@ -600,12 +618,20 @@ def calendar_home(today, n=5):
     for it in (up + list(reversed(past)))[:n]:
         when, dd = cal_when(it, today)
         out.append({"title": it["title"], "when": when, "dday": dd, "cat": it["cat"], "month": it["date"][:7],
-                    "anchor": slug(it["title"])})
+                    "anchor": slug(it["title"]), "url": "m/" + cal_link(it)})
     return out
 
 
 def who_html(x):
     return f'<p class="who">대상: {e(x["who"])}</p>' if x["who"] else ""
+
+
+def title_html(x):
+    return f'<a href="{e(cal_link(x))}">{e(x["title"])}</a>' if x["detail"] else e(x["title"])
+
+
+def more_html(x):
+    return f'<p><a href="{e(cal_link(x))}" style="font-weight:700;text-decoration:underline">자세히 보기 ›</a></p>' if x["detail"] else ""
 
 
 CAL_DARK_CSS = (
@@ -619,6 +645,10 @@ CAL_DARK_CSS = (
     "#cal-dk .cd b{font-size:.8125rem;font-weight:800}#cal-dk .cd.sun b,#cal-dk .cd.past b{color:#7D7A75}"
     "#cal-dk .cd.today{box-shadow:inset 0 0 0 2px #F3EEE6}#cal-dk .cd.on{background:#F3EEE6}#cal-dk .cd.on b{color:#111}"
     "#cal-dk .cd small{font-size:.5625rem;font-weight:700;color:#3A3A3A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 2px}"
+    "#cal-dk .cd.rg{background:#4A463F}#cal-dk .cd.rg b{color:#F3EEE6}"
+    "#cal-dk .tabs{display:flex;gap:6px;margin-bottom:18px}#cal-dk .tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:#2E2E2E;color:#F3EEE6;font:inherit;font-size:.9375rem;font-weight:800;cursor:pointer}"
+    "#cal-dk .tabs button[aria-selected=true]{background:#F3EEE6;color:#111}#cal-dk .tabs button:focus-visible,#cal-dk a:focus-visible{outline:3px solid #7CC7B5;outline-offset:2px}"
+    "#cal-dk .mon+.mon{margin-top:36px}#cal-dk.js .mon+.mon{margin-top:0}#cal-dk .mon[hidden]{display:none}#cal-dk .ct{scroll-margin-top:72px}#cal-dk .ct:target{box-shadow:0 0 0 3px #7CC7B5}"
     "#cal-dk .tiles{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}"
     "#cal-dk .ct{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;background:#F3EEE6;color:#111;text-decoration:none}"
     "#cal-dk .ct:nth-child(3n+2){background:#2E2E2E;color:#F3EEE6}"
@@ -633,47 +663,164 @@ CAL_DARK_CSS = (
 MONTH_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 
-def cal_dark_html(today, items):
-    """m/ 첫 화면용 검은 달력: 이번 달 칸 + 다가오는 일정 카드 (calendar.md의 실제 날짜만 씀)"""
+CAL_SHOW = 3   # 달력 첫 화면에 보여 줄 달 수 (이번 달부터)
+CAL_JS = """<script>(function(){var r=document.getElementById("cal-dk");if(!r)return;var t=[].slice.call(r.querySelectorAll(".tabs button")),p=[].slice.call(r.querySelectorAll(".mon"));if(t.length<2)return;r.classList.add("js");r.querySelector(".tabs").hidden=false;
+function show(m,f){t.forEach(function(b){var o=b.dataset.m===m;b.setAttribute("aria-selected",o);b.tabIndex=o?0:-1;if(o&&f)b.focus()});p.forEach(function(x){x.hidden=x.dataset.m!==m})}
+function fromHash(){var m=(location.hash.match(/20\\d\\d-\\d\\d/)||[])[0];return p.some(function(x){return x.dataset.m===m})?m:null}
+t.forEach(function(b,i){b.addEventListener("click",function(){show(b.dataset.m);try{history.replaceState(null,"","#"+b.dataset.m)}catch(e){}});b.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d)show(t[(i+d+t.length)%t.length].dataset.m,true)})});
+show(fromHash()||t[0].dataset.m);addEventListener("hashchange",function(){var m=fromHash();if(m){show(m);var x=document.getElementById(location.hash.slice(1));if(x)x.scrollIntoView()}})})()</script>"""
+
+
+def cal_month_html(mon, today, items):
+    """검은 달력 한 달 치: 날짜 칸 + 그 달 일정 카드. 하루에 여러 일정이면 칸을 누를 때 카드 목록으로 내려가요."""
     import calendar as _cal
-    td = datetime.strptime(today, "%Y-%m-%d")
-    mon = today[:7]
-    on = {}
+    y, m = int(mon[:4]), int(mon[5:])
+    on, span = {}, {}
     for x in items:
-        if len(x["date"]) == 10 and x["date"][:7] == mon:
-            on.setdefault(int(x["date"][8:]), x)
-    first = (datetime(td.year, td.month, 1).weekday() + 1) % 7      # 일요일=0
-    last = _cal.monthrange(td.year, td.month)[1]
+        if len(x["date"]) != 10:
+            continue
+        if x["date"][:7] == mon:
+            on.setdefault(int(x["date"][8:]), []).append(x)
+        if x["end"] > x["date"]:      # 열흘 이하 기간은 이어지는 날도 옅게 표시해요
+            a = datetime.strptime(x["date"], "%Y-%m-%d").date()
+            try:
+                n = (datetime.strptime(x["end"], "%Y-%m-%d").date() - a).days
+            except ValueError:
+                n = 0
+            for k in range(1, n + 1) if n <= 9 else ():
+                d = a + timedelta(days=k)
+                if d.isoformat()[:7] == mon:
+                    span.setdefault(d.day, x)
+    first = (datetime(y, m, 1).weekday() + 1) % 7      # 일요일=0
+    last = _cal.monthrange(y, m)[1]
     cells = "".join(f'<span class="cw{" sun" if i == 0 else ""}">{w}</span>' for i, w in enumerate("SMTWTFS"))
     cells += '<span></span>' * first
     for d in range(1, last + 1):
-        x = on.get(d)
-        cls = " ".join(c for c in ["cd", "on" if x else "", "past" if d < td.day else "", "today" if d == td.day else "",
+        iso, xs = f"{mon}-{d:02d}", on.get(d, [])
+        cls = " ".join(c for c in ["cd", "on" if xs else "rg" if d in span else "", "past" if iso < today else "", "today" if iso == today else "",
                                     "sun" if (first + d - 1) % 7 == 0 else ""] if c)
-        inner = f'<b>{d}</b>' + (f'<small>{e(x["cat"] or "일정")}</small>' if x else "")
-        cells += (f'<a class="{cls}" href="{mon}.html#{e(slug(x["title"]))}">{inner}</a>' if x else f'<span class="{cls}">{inner}</span>')
-    tiles = []
-    for t in calendar_home(today, n=8):
-        md = re.match(r"(\d{1,2})월\s*(\d{1,2})일", t["when"])
-        mm = re.match(r"(\d{1,2})월", t["when"])
-        if md and t["month"] == mon:
-            num = md.group(2)
-        elif md:
-            num = f"{md.group(1)}.{md.group(2)}"
+        if xs:
+            small = f"{len(xs)}개" if len(xs) > 1 else (xs[0]["cat"] or "일정")
+            href = f"#day-{iso}" if len(xs) > 1 else cal_link(xs[0])
+            label = f"{m}월 {d}일 " + (f"일정 {len(xs)}개 보기" if len(xs) > 1 else xs[0]["title"])
+            cells += f'<a class="{cls}" href="{e(href)}" aria-label="{e(label)}"><b>{d}</b><small>{e(small)}</small></a>'
+        elif d in span:
+            cells += f'<a class="{cls}" href="{e(cal_link(span[d]))}" aria-label="{e(f"{m}월 {d}일 " + span[d]["title"] + " 기간")}"><b>{d}</b></a>'
         else:
-            num = f"{mm.group(1)}월" if mm else e(t["when"])
-        hot = " hot" if re.match(r"^D-[0-7]$|오늘", t["dday"]) else ""
-        tiles.append(f'<a class="ct" href="{t["month"]}.html#{e(t["anchor"])}"><span class="t"><b class="n">{num}</b>'
-                     f'<b class="dd{hot}">{e(t["dday"])}</b></span><span class="w">{e(t["when"])}</span>'
-                     f'<span class="k">{e(t["title"])}</span>' + (f'<span class="c">{e(t["cat"])}</span>' if t["cat"] else "") + '</a>')
-    return (f'<section id="cal-dk" aria-labelledby="cal-h"><p class="mo" aria-hidden="true">{MONTH_EN[td.month - 1]}</p>'
-            f'<h2 id="cal-h">다가오는 생활 일정</h2><p class="sub">이번 달 시행되거나 바뀌는 제도와 일정이에요 · {td.month}월 {td.day}일 기준</p>'
-            f'<div class="grid7">{cells}</div>' + (f'<div class="tiles">{"".join(tiles)}</div>' if tiles else "") + '</section>')
+            cells += f'<span class="{cls}"><b>{d}</b></span>'
+    its = [x for x in items if x["date"][:7] == mon]
+    its = [x for x in its if len(x["date"]) == 7 or x["date"] >= today] + [x for x in reversed(its) if len(x["date"]) == 10 and x["date"] < today]
+    tiles, seen = [], set()
+    for x in its:
+        when, dd = cal_when(x, today)
+        num = str(int(x["date"][8:])) if len(x["date"]) == 10 else f"{m}월"
+        tid = "" if x["date"] in seen or len(x["date"]) == 7 else f' id="day-{x["date"]}"'
+        seen.add(x["date"])
+        hot = " hot" if re.match(r"^D-[0-7]$|오늘", dd) else ""
+        tiles.append(f'<a class="ct"{tid} href="{e(cal_link(x))}"><span class="t"><b class="n">{num}</b>'
+                     f'<b class="dd{hot}">{e(dd)}</b></span><span class="w">{e(when)}</span>'
+                     f'<span class="k">{e(x["title"])}</span>' + (f'<span class="c">{e(x["cat"])}</span>' if x["cat"] else "") + '</a>')
+    return (f'<div class="mon" id="cal-{mon}" data-m="{mon}"><p class="mo" aria-hidden="true">{MONTH_EN[m - 1]}</p><h2>{y}년 {m}월 생활 일정</h2>'
+            f'<p class="sub">날짜나 카드를 누르면 자세한 내용이 열려요 · {int(today[5:7])}월 {int(today[8:])}일 기준</p>'
+            f'<div class="grid7">{cells}</div>' + (f'<div class="tiles">{"".join(tiles)}</div>' if tiles else "") + '</div>')
+
+
+def cal_dark_html(today, items):
+    """m/ 첫 화면용 검은 달력: 이번 달 + 일정이 적힌 다음 달들 (calendar.md의 실제 날짜만 씀)"""
+    mons = [today[:7]] + sorted({x["date"][:7] for x in items if x["date"][:7] > today[:7]})
+    mons = mons[:CAL_SHOW]
+    tabs = "".join(f'<button type="button" role="tab" data-m="{mm}" aria-controls="cal-{mm}" aria-selected="false">{int(mm[5:])}월</button>' for mm in mons)
+    return ('<section id="cal-dk" aria-label="다가오는 생활 일정">' + f'<div class="tabs" role="tablist" aria-label="달 고르기" hidden>{tabs}</div>'
+            + "".join(cal_month_html(mm, today, items) for mm in mons) + "</section>" + CAL_JS)
+
+
+CAL_PAGES = []   # 이번에 만든 상세 페이지 파일 이름 (사이트맵용)
+CAL_PAGE_CSS = (
+    ".ex .cdt{margin:.875rem 0 0;padding:.25rem 1rem;font-size:.9375rem}.ex .cdt div{display:grid;grid-template-columns:4.5rem 1fr;gap:.5rem;padding:.625rem 0;border-top:1px solid var(--line);line-height:1.6}"
+    ".ex .cdt div:first-child{border-top:0}.ex .cdt dt{color:var(--sub);font-weight:600}.ex .cdt dd{margin:0}"
+    ".ex .cdd{display:inline-block;font-size:.75rem;font-weight:700;padding:.0625rem .5rem;border-radius:999px;background:var(--soft);color:var(--text);margin-left:.375rem}.ex .cdd.on{background:var(--logo);color:#fff}"
+    ".ex article ul{margin:.375rem 0;padding-left:1.2rem;list-style:disc}.ex article li{margin:.25rem 0}"
+    ".ex .csrc{margin:.25rem 0 0;padding-left:1.2rem;font-size:.875rem;line-height:1.7}.ex .csrc a{text-decoration:underline;color:var(--sub)}"
+    ".ex .cnv{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.875rem}.ex .cnv a{padding:.75rem;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:.875rem;font-weight:600;line-height:1.45}.ex .cnv small{display:block;color:var(--sub);font-weight:500;margin-bottom:.125rem}"
+)
+
+
+def cal_detail_html(lines):
+    out, ul = [], []
+    for ln in lines + [""]:
+        if ln.startswith("- "):
+            ul.append(f"<li>{hl(e(ln[2:].strip()))}</li>")
+            continue
+        if ul:
+            out.append("<ul>" + "".join(ul) + "</ul>")
+            ul = []
+        if ln:
+            out.append(f"<p>{hl(e(ln))}</p>")
+    return "".join(out)
+
+
+def cal_day(d):
+    dt = datetime.strptime(d, "%Y-%m-%d")
+    return f"{dt.year}년 {dt.month}월 {dt.day}일 ({WEEK[dt.weekday()]})"
+
+
+def build_cal_pages(items, today):
+    """상세 내용(### 소제목)이 있는 일정마다 페이지를 하나씩 만들어요 → m/주소.html"""
+    CAL_PAGES.clear()
+    its = [x for x in items if x["detail"]]
+    for i, x in enumerate(its):
+        name, mon = cal_link(x), x["date"][:7]
+        if name in CAL_PAGES or re.fullmatch(r"index\.html|20\d\d-\d\d\.html", name):
+            print(f"[달력] 주소가 겹쳐서 상세 페이지를 만들지 않았어요: {x['title']} ({name})")
+            continue
+        url = SITE_URL + "m/" + urllib.parse.quote(name)
+        when, dd = cal_when(x, today)
+        day = cal_day(x["date"]) if len(x["date"]) == 10 else f"{int(mon[:4])}년 {int(mon[5:])}월 중 (날짜 미정)"
+        try:
+            if x["end"] > x["date"]:
+                day += " ~ " + cal_day(x["end"])
+        except ValueError:
+            pass
+        desc = plain(x["body"])[:150]
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "Article", "headline": x["title"], "description": desc, "inLanguage": "ko", "dateModified": today, "image": OG_IMG,
+             "mainEntityOfPage": url, "author": {"@type": "Person", "name": "새콤기자", "url": SITE_URL + "about.html"},
+             "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL}},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "월별 일정", "item": SITE_URL + "m/"},
+                {"@type": "ListItem", "position": 2, "name": f"{int(mon[:4])}년 {int(mon[5:])}월", "item": SITE_URL + f"m/{mon}.html"},
+                {"@type": "ListItem", "position": 3, "name": x["title"], "item": url}]}]}
+        head = HEAD.format(title=e(f'{x["title"]} | 이슈피클'), desc=e(desc), url=e(url), ogtitle=e(x["title"]), ogimg=e(OG_IMG),
+                           ld=json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")).replace("</style>", CAL_PAGE_CSS + "</style>", 1)
+        on = " on" if dd.startswith("D-") or dd == "오늘" else ""
+        go_name, _, go_url = x["go"].partition("|")
+        go_url = go_url.strip()
+        body = [f'<a class="back" href="index.html#{mon}">‹ {int(mon[5:])}월 달력으로</a>',
+                f'<p class="crumb">{e(x["cat"] or "생활")} 일정 · {today.replace("-", ".")} 기준</p>', f'<h1>{e(x["title"])}</h1>',
+                f'<dl class="box cdt"><div><dt>날짜</dt><dd>{e(day)}<span class="cdd{on}">{e(dd)}</span></dd></div>'
+                + (f'<div><dt>대상</dt><dd>{e(x["who"])}</dd></div>' if x["who"] else "") + "</dl>",
+                f'<article class="box" style="margin-top:.875rem"><h2>한눈에 보기</h2><p>{hl(e(x["body"]))}</p>'
+                + "".join(f"<h2>{e(h)}</h2>{cal_detail_html(b)}" for h, b in x["detail"]) + "</article>"]
+        if go_url.startswith("http"):
+            body.append(f'<a class="go-btn" href="{e(go_url)}" target="_blank" rel="noopener">{e(go_name.strip())} 바로가기</a>')
+        src = "".join(f'<li><a href="{e(r["link"])}" target="_blank" rel="noopener nofollow">{e(r["name"] or r["link"])}</a></li>' for r in x["source"])
+        body.append(f'<section class="box" style="margin-top:.875rem;padding:1rem"><h2 style="font-size:1rem;margin:0">출처</h2><ol class="csrc">{src}</ol></section>')
+        body.append('<p class="note" style="margin-top:.75rem">새콤기자가 출처를 확인해 정리했어요. 일정과 조건은 바뀔 수 있으니 신청 전에 담당 기관 안내를 꼭 확인하세요.</p>')
+        pv, nx = (its[i - 1] if i else None), (its[i + 1] if i + 1 < len(its) else None)
+        nv = "".join(f'<a href="{e(cal_link(k))}"><small>{lab} · {e(cal_when(k, today)[0])}</small>{e(k["title"])}</a>' if k else "<span></span>"
+                     for lab, k in (("‹ 앞 일정", pv), ("다음 일정 ›", nx)))
+        body.append(f'<nav class="cnv" aria-label="앞뒤 일정">{nv}</nav>')
+        body.append(f'<nav class="cnv" aria-label="달력"><a href="{mon}.html">{int(mon[5:])}월 일정 모두 보기</a><a href="index.html">월별 달력 보기</a></nav>')
+        page = head + "\n".join(body) + FOOT.replace('data-here=""', 'data-here="cal"', 1)
+        (MON_DIR / name).write_text(page, encoding="utf-8")
+        CAL_PAGES.append(name)
+    print(f"[달력] 상세 페이지 {len(CAL_PAGES)}개")
 
 
 def build_months(today):
     items = read_calendar()
     MON_DIR.mkdir(parents=True, exist_ok=True)
+    build_cal_pages(items, today)
     months = sorted({x["date"][:7] for x in items})
     for i, mon in enumerate(months):
         y, m = int(mon[:4]), int(mon[5:])
@@ -709,8 +856,8 @@ def build_months(today):
             src = "".join(f'<li><a href="{e(s["link"])}" target="_blank" rel="noopener nofollow">{e(s["name"] or s["link"])}</a></li>' for s in x["source"])
             rows.append(f'<li id="{e(slug(x["title"]))}"><div class="d">{e(when)}<span class="dd{" on" if dd.startswith("D-") or dd == "오늘" else ""}">{e(dd)}</span>'
                         f'{"<span>· " + e(x["cat"]) + "</span>" if x["cat"] else ""}</div>'
-                        f'<h2>{e(x["title"])}</h2>{who_html(x)}'
-                        f'<p>{hl(e(x["body"]))}</p>{f"<ol class=src>{src}</ol>" if src else ""}</li>')
+                        f'<h2>{title_html(x)}</h2>{who_html(x)}'
+                        f'<p>{hl(e(x["body"]))}</p>{more_html(x)}{f"<ol class=src>{src}</ol>" if src else ""}</li>')
         body = ['<a class="back" href="../index.html">‹ 홈으로</a>',
                 f'<p class="crumb">이번 달 달라지는 것 · {today.replace("-", ".")} 기준</p>',
                 f"<h1>{e(title)}</h1>",
@@ -953,6 +1100,7 @@ def build_all(details, old_snaps, now_iso, memes_dict, daily=None):
     if months:
         urls.append((SITE_URL + "m/", now_iso[:10], "weekly", "0.8"))
         urls += [(SITE_URL + f"m/{mm}.html", now_iso[:10], "weekly", "0.8") for mm in months]
+        urls += [(SITE_URL + "m/" + urllib.parse.quote(n), now_iso[:10], "weekly", "0.7") for n in CAL_PAGES]
     urls += [(SITE_URL + f"b/{d}.html", d, "monthly", "0.6") for d in good_days]
     if good_weeks:
         urls.append((SITE_URL + "w/", today, "weekly", "0.8"))

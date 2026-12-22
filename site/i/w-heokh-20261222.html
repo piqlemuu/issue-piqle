@@ -179,13 +179,16 @@ footer a{color:var(--sub)}
 .cpad-note{margin:8px 0 12px;font-size:min(12px,2.5vw);line-height:1.5;letter-spacing:-.045em;white-space:nowrap;color:#4A5559}
 .cpad-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
 .cpad-scroll::-webkit-scrollbar{display:none}
-.cpad-fit{width:600px;height:180px;overflow:hidden}
-.cpad-slot{width:600px;height:180px;line-height:0;overflow:hidden;transform-origin:0 0}
-.cpgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cpad-fit{width:600px;height:210px;overflow:hidden}
+.cpad-slot{width:600px;height:210px;line-height:0;overflow:hidden;transform-origin:0 0}
+.cpgrid{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;margin-right:-20px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none}
+.cpgrid::-webkit-scrollbar{display:none}
+.cpgrid .cpcard{flex:0 0 calc((100% - 30px)/3.33);scroll-snap-align:start}
+.cpgrid .cpcard:last-child{margin-right:20px}
 .cpcard{color:inherit;text-decoration:none;min-width:0}
-.cpimg{display:block;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.cpimg{display:block;aspect-ratio:1;border-radius:10px;background:#fff;overflow:hidden}
 .cpimg img{display:block;width:100%;height:100%;object-fit:cover}
-.cptxt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:12px;line-height:1.45;word-break:break-all}
+.cptxt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font-size:13px;line-height:1.45;word-break:break-all}
 .cplink{display:flex;margin-top:14px;height:104px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit}
 .cplink img{width:104px;height:104px;flex:none;object-fit:cover;border-right:1px solid var(--line)}
 .cplink>span{flex:1;min-width:0;padding:0 14px;display:flex;flex-direction:column;justify-content:center}
@@ -233,11 +236,11 @@ footer a{color:var(--sub)}
 <p class="cpad-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
 <div class="cpad-scroll" role="region" aria-label="쿠팡 상품을 옆으로 넘겨 보기" tabindex="0"><div class="cpad-fit"><div class="cpad-slot">
 <script src="https://ads-partners.coupang.com/g.js"></script>
-<script>new PartnersCoupang.G({"id":1052403,"template":"carousel","trackingCode":"AF1144527","width":"600","height":"180","tsource":""});</script>
+<script>new PartnersCoupang.G({"id":1052403,"template":"carousel","trackingCode":"AF1144527","width":"600","height":"210","tsource":""});</script>
 </div></div></div>
 <script>(function(){
   var box=document.querySelector('.cpad-scroll'),fit=box.firstElementChild,slot=fit.firstElementChild;
-  function size(){ var k=Math.min(1,box.clientWidth/480); slot.style.transform=k<1?'scale('+k+')':''; fit.style.width=600*k+'px'; fit.style.height=180*k+'px'; }
+  function size(){ var k=Math.min(1,box.clientWidth/480); slot.style.transform=k<1?'scale('+k+')':''; fit.style.width=600*k+'px'; fit.style.height=210*k+'px'; }
   size(); addEventListener('resize',size);
 })();</script>
 </aside>
@@ -269,7 +272,7 @@ footer a{color:var(--sub)}
 <aside class="cpad" aria-label="쿠팡 파트너스 광고, 결혼 축하 선물">
 <div class="cpad-top"><span>광고</span>결혼 축하 선물</div>
 <p class="cpad-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-<div class="cpgrid">
+<div class="cpgrid" role="region" aria-label="상품을 옆으로 넘겨 보기" tabindex="0">
 <a class="cpcard" href="https://link.coupang.com/re/AFFSDP?lptag=AF1144527&amp;pageKey=4906544&amp;itemId=22371053&amp;vendorItemId=3458862411&amp;traceid=V0-153-213f1cf057104c8e&amp;clickBeacon=28689770-fde4-11f1-9d93-1747383c0f82%7E3&amp;requestid=20261222174619685013972331&amp;token=31850C%7CMIXED&amp;pt=1&amp;slot=1" target="_blank" rel="sponsored nofollow noopener"><span class="cpimg"><img src="https://ads-partners.coupang.com/image1/WO5F0DnDGiUhLnOeWAP2aXzP2ZBeGNb0DV0RKe8jIoTXsz__DjA0mM2qPmTISvsSV6Be8dij2w7D6iZcuuCXhAIjdlwDtI4SFTPbbfjkeOe7anOhral7i6oW8Zo8T7bHDxzRoJ6ev_VUi1xnsHsDfVz-bh2QSf4yPkW0HYyXBhjngOPbQzP8DuX0fYzSDFySupwFEJ8tcLG66R0esRsMdjQed_q6GQ2OIQeFK3bq3L1gdfo20sKhPoC1-yf_fv1y6Wh6d0oQC81wz3CApRW8iTUx6SOGA1H8qYDR66Oi_qDDK5Xy24L3kBqQOIAESIvVXNIdG1uINpyeFcHr_BBmP407nvGfDnhH9Ixw9uV0bgLeRlN30RTsejqKjnC7xY_Lfa2NIpY_rlaSVeRs5_t3my_uxdwTafkqdOzIxPYDTK5Cx35wC1xwDgTGTXVgRFjuOyCixI6DEr1xF3OfZbbBmKwVykbFGHa8-JR1MYOiho9znnskuU8VXalBjhgyOqqWyC6b7NM_-KvU_thZ32rLxRBuiWw=" alt="" width="200" height="200" loading="lazy"></span><span class="cptxt">핸드팩토리 [주문제작] 커플츄츄 웨딩커플 머그컵 (2개 1세트), 화이트, 1세트</span></a>
 <a class="cpcard" href="https://link.coupang.com/re/AFFSDP?lptag=AF1144527&amp;pageKey=9063288616&amp;itemId=26611280855&amp;vendorItemId=93584342861&amp;traceid=V0-153-aa1751c04e4734c2&amp;requestid=20261222174621499103468193&amp;token=31850C%7CMIXED&amp;pt=0&amp;slot=6" target="_blank" rel="sponsored nofollow noopener"><span class="cpimg"><img src="https://ads-partners.coupang.com/image1/HwiEEzyS5LSbo5QyH1DBAmsLzTWOTmvFTLqfLff6g3K6mAWG6DcjoW1RTUQNRc4uc2VI0phSjgrU_JQoBYuqMdBzGaTup_8CJtqQlWuzggAu86KpISqCrsewc6K2MZU-XSx2en_ByRSEsNCakYbkooubOEs_W97ooHfcN5ss68t8tSEgCsBnmdech8sG_RhU5swTgJQp7IME1kJCbuJ1U4yWMkGhU1kO7T3WH9KaHJQqMSMwKiatNJ6MTZ1jfLC4ymbRkOUo2SThnQKiPb6N5PkQTKgOl7VBs_47skPUW4xdfG7b5_VB-8FzcBOoH5pFyB9a-YR_W3Vh_DXuaNeGNUTLy5tV_nK0_6EDIGucMgIlcgyl0BdpDoYFVW9OA7Xj0J9UDdLj_S-B8BxBrfqjMn-TyF1WUj9a7I9wnFgyBdSdd8f4tEUTiDuF4GW7e6FITU9442TLGOs357JO4fd8oWlXy4BsJALf13zurz22z83QGQDDqHvuL0TRx_YzLLQeHhewcRSA8GGjLx3Uxm2vxBGX" alt="" width="200" height="200" loading="lazy"></span><span class="cptxt">코토나 홈바디 기프트 5종 핸드 타월 40수 코마사</span></a>
 <a class="cpcard" href="https://link.coupang.com/re/AFFSDP?lptag=AF1144527&amp;pageKey=6756162768&amp;itemId=15818821831&amp;vendorItemId=80759620368&amp;traceid=V0-153-f209f2cf568a1ba5&amp;clickBeacon=2a768fe0-fde4-11f1-9dd7-b255a8260ed1%7E3&amp;requestid=20261222174623165120960489&amp;token=31850C%7CMIXED&amp;pt=1&amp;slot=1" target="_blank" rel="sponsored nofollow noopener"><span class="cpimg"><img src="https://ads-partners.coupang.com/image1/zecSmvq_86IFd5QCzQl8CvJC9vPRJYyggV8qd0KShTnd1lYzPFz_QKKUgHK1G93RucxIH_U-1bgUfxyMDtntCOJW04KEKTtRp_lmscwtbpA5M2H4rJcJbVRLLZXlTQcvoSDM96ENFJKnOrLIKujPZvBSyY5pfVQwxLbFuBrBubVakPZkQr1l5x7QFni8oN0uImI97_Epk5yr-YWQdXVmJtqje2mEzq3lcPgT5xr001lda4RnZpueQKU4OIDAFwr9dziqPrhdecWE-A0dId03L2aBnwt1A6iGnmJxH-GnS6ktGa2fa2zUOdZpTJSe2qV49faQ31sh8oiZzI0oWSN7Odf-gZuYmvwbCelKg9uMMYAzDCo16-si6HTVEfKQAnbqTFgsrzQObkobWcB6OUMbGES8HYtbPOMNiJSBVnZ86wQ7Cm5oX6nCDgmaf-pO-f-CJc2TTarN8p2Con-FynQ-VefOHacu3FR5P-YZyXKDJr8cilMqTHqCAw5Em0YyGj5e7criUor_wGU068wXdHlE3P_uIB83AH4=" alt="" width="200" height="200" loading="lazy"></span><span class="cptxt">킹더랜드 천사랑 와인잔 2p 샴페인잔 블랙플라워 시리즈 와인미니세이버2p 극세사크리너세트(와인미포함), 1세트</span></a>
@@ -300,7 +303,7 @@ footer a{color:var(--sub)}
 <aside class="cpad" aria-label="쿠팡 파트너스 광고, 출산·아기 선물">
 <div class="cpad-top"><span>광고</span>출산·아기 선물</div>
 <p class="cpad-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-<div class="cpgrid">
+<div class="cpgrid" role="region" aria-label="상품을 옆으로 넘겨 보기" tabindex="0">
 <a class="cpcard" href="https://link.coupang.com/re/AFFSDP?lptag=AF1144527&amp;pageKey=9643851219&amp;itemId=28818337430&amp;vendorItemId=95753154447&amp;traceid=V0-153-99a862bfff4e8a22&amp;clickBeacon=38c88700-fde5-11f1-9792-3723eb308410%7E3&amp;requestid=20261222175356654258869070&amp;token=31850C%7CMIXED&amp;pt=1&amp;slot=1" target="_blank" rel="sponsored nofollow noopener"><span class="cpimg"><img src="https://ads-partners.coupang.com/image1/_3IdsGnVtNbCu5rf_5-yBb-1D6lYBYWsr8VDRE6eyDoigv_mZQrbrpeQn5qOEqRLFkK6QI6bPxb9mNyc-gUtFFe720o3Czkk_GLCK4WcgR4ahiMd92w_1SrWM7riCDjpVLVgyiqZBAMED1j7F4Sq_ZumoyS7HDyn_Lf7bqJtH-j8ZeCLcC88nfNdJK786G4gr_Xa1XlnacBwxaKj_PBm1iM5JuXGfVZgYAHQxSDov1WSciGS9zWp0XdnFtuGELHbU5H-sZN_5-eUuG2tAoiJ4PdYIPlG8VtwxtMQelFVMm3Uj8jXYELUE1e6KfnUKaKEUHxNiW58Ko0ZR5M-KMn_PKYpHYqkR_vk7zuZnybd8TXl4cefgFxPzcqS6XMM9vYmkV53kPzaWsA2ArRJJE0lny11F5D9EiatzWG7B-Rlasb00gLJJL-zdfyUCVhsU_B3IirXXUwcgLzSYpyZlh_4cggFS9wghZfiTiRqgyAIJ6cmegDwZR210nVtWDwC00BSnboguYu4jQjEsbyr_SOOtHjMbR2JqK4=" alt="" width="200" height="200" loading="lazy"></span><span class="cptxt">밍크뮤 양띠 배냇저고리 양쥬모달 손싸개 출산선물세트</span></a>
 <a class="cpcard" href="https://link.coupang.com/re/AFFSDP?lptag=AF1144527&amp;pageKey=9767851174&amp;itemId=29236405927&amp;vendorItemId=95515030192&amp;traceid=V0-153-94fd1138f12323bf&amp;requestid=20261222175356654258869070&amp;token=31850C%7CMIXED&amp;pt=0&amp;slot=7" target="_blank" rel="sponsored nofollow noopener"><span class="cpimg"><img src="https://ads-partners.coupang.com/image1/6WB5r5MkqXYPgDqU6VKui4GZNjozMGFDG3dfN-MySJdujnRlaGaJxa742fUbz-ssEJRGtCWJ3LCY5Kdplssw5nuEWL-FBPXGHIn7fXBsfgFcWlncjHGgrAjYQkYypQO5cq4mlsk6sLaLl4yH_NBiL7DTbk_3HezPCRiEK2mhj7XKztWmoNy3hSsmSn4FXFwxXrpausxVB1Sx8MwQCfEoq5RyYs8gKAYbrq4yrrgHMwjQk0Un14bIY1obbaxqokJ0pCiTqic-sz4Ff_0aB06mXKP7WZV3HLmYGFq8VETIoT9btPc_np8Du98JDkq5HQ2SDjXcQjeZPwEhWU1mgx9Ka5XGyd4wGGpbxUDlMcO1ZbX0lbx06dIaNdpTT5BQD1DjKfTI7PdGbAZlNSWRECY6SG-6_AuKCW-elnD598QDHditBTu9RhN5G11zjfaiNMzbb4clxcabctncQXF3e5xGaEMGOP2qpJ34cXgD75VNJoWQRR7LlHT19DZSCFiH9DXLDqXd1cg4kNmAxbRkighA9TbvgKLu0YqnYzHenui9p3HxNw==" alt="" width="200" height="200" loading="lazy"></span><span class="cptxt">압소바 티노 딸랑이 6종 인형 치발기 세트 출산선물 백일선물 돌선물</span></a>
 <a class="cpcard" href="https://link.coupang.com/re/AFFSDP?lptag=AF1144527&amp;pageKey=9015759003&amp;itemId=26430661087&amp;vendorItemId=93406452720&amp;traceid=V0-153-f3eabb522de313da&amp;clickBeacon=3b6d1a20-fde5-11f1-b1fc-97af14944ef1%7E3&amp;requestid=20261222175401113218085575&amp;token=31850C%7CMIXED&amp;pt=1&amp;slot=4" target="_blank" rel="sponsored nofollow noopener"><span class="cpimg"><img src="https://ads-partners.coupang.com/image1/uhM9QrEpP9VZroAkul9flFIpuV01mAepMGov_dXXTiUQX0kzxYlSUvqkqLMLW0b1FIfDh6GckrFaFJghO1eoRRAWqIql1P4FIhLrHNgkAGsiNgI-Eb_vh8xxw30jOmw3zIykMsAmMXvOfo4Ep5mn-UmuBKTQBcR0EY1lhKnDpPH8pNMDEbZqdElDf1tJJhJtQCrhipob6LrKFo7n4scebWv7aEsh9ISsPMCLPeC6OlWKPxQH3cM9UuleXYhvGR4yb0R5RA4mlRWmU4Dx8aNcITo2Y7xaDvxHm-6Z8D150U3f9MNTmxVupxsNlZ13LmK_GKabLvtu_LyuzBXy0-hPeE833XZIUcQwdV4Wbdpbh8Lfc9yLBOXffnYDe0y_USGiSIKkNTZ1JWeT66_ctjHPnZ2-pMcVGbBzmJE1YszZF59QqcSiCGndfYOTs1XMqSUUsWaYvsplM8I8IU3WmsOwzkTazSqsdscK3wvLxOAtcxAgHvVWMGYaLAW1OVlLRoZCNfcmZPVGYkkfIOM_2EJHeKIlliQLJ9oTzA==" alt="" width="200" height="200" loading="lazy"></span><span class="cptxt">구름위에햇님 사계절 아기실내우주복 PF-2251025</span></a>

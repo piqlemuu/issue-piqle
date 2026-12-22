@@ -176,10 +176,11 @@ footer a{color:var(--sub)}
 .cpad{margin:32px 0 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .cpad-top{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
 .cpad-top span{font-size:12px;font-weight:500;padding:3px 8px;border-radius:5px;background:#E6EBED;color:#46555B}
-.cpad-note{margin:6px 0 12px;font-size:12px;line-height:1.5;color:var(--sub)}
-.cpad-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-20px}
+.cpad-note{margin:8px 0 12px;font-size:min(12px,2.5vw);line-height:1.5;letter-spacing:-.045em;white-space:nowrap;color:#4A5559}
+.cpad-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
 .cpad-scroll::-webkit-scrollbar{display:none}
-.cpad-slot{width:600px;height:180px;line-height:0;overflow:hidden}
+.cpad-fit{width:600px;height:180px;overflow:hidden}
+.cpad-slot{width:600px;height:180px;line-height:0;overflow:hidden;transform-origin:0 0}
 </style>
 </head>
 <body>
@@ -220,10 +221,15 @@ footer a{color:var(--sub)}
 <aside class="cpad" aria-label="쿠팡 파트너스 광고">
 <div class="cpad-top"><span>광고</span>쿠팡 추천 상품</div>
 <p class="cpad-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-<div class="cpad-scroll" role="region" aria-label="쿠팡 상품을 옆으로 넘겨 보기" tabindex="0"><div class="cpad-slot">
+<div class="cpad-scroll" role="region" aria-label="쿠팡 상품을 옆으로 넘겨 보기" tabindex="0"><div class="cpad-fit"><div class="cpad-slot">
 <script src="https://ads-partners.coupang.com/g.js"></script>
 <script>new PartnersCoupang.G({"id":1052403,"template":"carousel","trackingCode":"AF1144527","width":"600","height":"180","tsource":""});</script>
-</div></div>
+</div></div></div>
+<script>(function(){
+  var box=document.querySelector('.cpad-scroll'),fit=box.firstElementChild,slot=fit.firstElementChild;
+  function size(){ var k=Math.min(1,box.clientWidth/480); slot.style.transform=k<1?'scale('+k+')':''; fit.style.width=600*k+'px'; fit.style.height=180*k+'px'; }
+  size(); addEventListener('resize',size);
+})();</script>
 </aside>
 
 <section class="sec why">

@@ -1398,8 +1398,10 @@ WT_LIFE_CATS = {"생활·경제", "소비·쇼핑", "생활", "교통", "돈·�
 WT_TABS = {"life": "생활", "buzz": "화제"}
 
 WT_CSS = """<style>
-.wt{--wt-red:#D23A22;--wt-red-text:var(--red);--wt-red-soft:#FFF1EC;--wt-teal:#0F6E64;--wt-teal-soft:#E3F2EF;--wt-tile:#2B2C33;--wt-tile-life:#123F3A}
-html[data-theme=dark] .wt{--wt-red-soft:rgba(255,122,127,.13);--wt-teal:#5FD3C1;--wt-teal-soft:rgba(95,211,193,.12);--wt-tile:#2A2C33;--wt-tile-life:#173A36}
+/* 이 페이지만 연한 코발트 블루. 배경은 --bg, 화제 색은 --wt-red, 생활 색은 --wt-life-btn 을 바꾸면 돼요 */
+html[data-theme=light],html:not([data-theme]){--bg:#FAFBFF;--card:#fff;--text:#14204A;--sub:#55607F;--line:#DFE6F6;--soft:#EDF2FF}
+.wt{--wt-red:#2450D6;--wt-red-text:#2450D6;--wt-red-soft:#EAF1FF;--wt-teal:#0B6787;--wt-teal-soft:#E3F4FA;--wt-life-btn:#0B6787;--wt-tile:#1B2C66;--wt-tile-life:#0D4560}
+html[data-theme=dark] .wt{--wt-red-text:#9FBBFF;--wt-red-soft:rgba(120,160,255,.14);--wt-teal:#7CCDE8;--wt-teal-soft:rgba(124,205,232,.12);--wt-tile:#26376F;--wt-tile-life:#14495F}
 .wt{padding-bottom:8px}
 .wt-eyebrow{margin:18px 0 0;font-size:.8125rem;font-weight:700;color:var(--wt-red-text)}
 .wt h1{margin:6px 0 0;font-size:1.875rem;font-weight:900;line-height:1.25;letter-spacing:-.03em}
@@ -1421,8 +1423,12 @@ html[data-theme=dark] .wt{--wt-red-soft:rgba(255,122,127,.13);--wt-teal:#5FD3C1;
 .wt-life .wt-tile,.wt-item.wt-life .wt-tile{background-color:var(--wt-tile-life)}
 .wt-tile.has-img{color:transparent}
 .wt-feature .wt-tile{height:150px;font-size:2.25rem}
-.wt-badge{position:absolute;top:12px;left:12px;background:var(--wt-red);color:#fff;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:0}
-.wt-life .wt-badge{background:#fff;color:#0F6E64}
+/* 사진 있는 카드: 대표 카드는 사진을 크게, 인물 얼굴이 잘리지 않게 위쪽 기준으로 보여줘요 */
+.wt-tile.has-img{background-position:center 20%}
+.wt-feature .wt-tile.has-img{height:auto;aspect-ratio:16/9}
+.wt-item .wt-tile[style*="-lead.png"]{background-position:right center}
+.wt-badge{position:absolute;top:12px;left:12px;background:#FFD23F;color:#14204A;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:0}
+.wt-life .wt-badge{background:#fff;color:#0B6787}
 .wt-fbody{padding:14px 16px 16px}
 .wt-meta{display:block;margin:0;font-size:.75rem;color:var(--sub)}
 .wt-feature h2{margin:6px 0 0;font-weight:800;font-size:1.1875rem;line-height:1.38;letter-spacing:-.02em}
@@ -1431,7 +1437,7 @@ html[data-theme=dark] .wt{--wt-red-soft:rgba(255,122,127,.13);--wt-teal:#5FD3C1;
 .wt-todo{margin:8px 0 0;padding:10px 12px;background:var(--wt-teal-soft);border-radius:10px;font-size:.875rem;line-height:1.55}
 .wt-todo b{color:var(--wt-teal);margin-right:4px}
 .wt-btn{margin-top:12px;display:flex;height:48px;align-items:center;justify-content:center;background:var(--wt-red);color:#fff;border-radius:12px;font-weight:700;font-size:.9375rem}
-.wt-life .wt-btn{background:#0F6E64}
+.wt-life .wt-btn{background:var(--wt-life-btn)}
 .wt-listhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:24px}
 .wt-listhead h2{font-size:1.0625rem;font-weight:800}
 .wt-listhead p{margin:0;font-size:.75rem;color:var(--sub)}
@@ -1450,7 +1456,7 @@ html[data-theme=dark] .wt{--wt-red-soft:rgba(255,122,127,.13);--wt-teal:#5FD3C1;
 .wt-kind{display:inline-block;font-size:.6875rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);margin-right:4px}
 .wt-empty{padding:18px 16px;margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:14px;font-size:.875rem;line-height:1.6}
 .wt-empty a{color:var(--wt-red-text);font-weight:700}
-.wt-side{margin:22px 0 0;display:block;background:#121214;color:#F2F2F2;border-radius:18px;padding:18px}
+.wt-side{margin:22px 0 0;display:block;background:#14204A;color:#F2F2F2;border-radius:18px;padding:18px}
 .wt-side b{font-weight:900;font-size:1.25rem;color:#FF4F9A}
 .wt-side p{margin:6px 0 0;font-size:.8125rem;color:#C4C4CC;line-height:1.5}
 .wt-side span{display:inline-block;margin-top:10px;font-size:.8125rem;font-weight:700;color:#D6FF3F}

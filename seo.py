@@ -1398,52 +1398,52 @@ WT_LIFE_CATS = {"생활·경제", "소비·쇼핑", "생활", "교통", "돈·�
 WT_TABS = {"life": "생활", "buzz": "화제"}
 
 WT_CSS = """<style>
-/* 이 페이지만 연한 코발트 블루. 배경은 --bg, 화제 색은 --wt-red, 생활 색은 --wt-life-btn 을 바꾸면 돼요 */
-html[data-theme=light],html:not([data-theme]){--bg:#FAFBFF;--card:#fff;--text:#14204A;--sub:#55607F;--line:#DFE6F6;--soft:#EDF2FF}
-.wt{--wt-red:#2450D6;--wt-red-text:#2450D6;--wt-red-soft:#EAF1FF;--wt-teal:#0B6787;--wt-teal-soft:#E3F4FA;--wt-life-btn:#0B6787;--wt-tile:#1B2C66;--wt-tile-life:#0D4560}
-html[data-theme=dark] .wt{--wt-red-text:#9FBBFF;--wt-red-soft:rgba(120,160,255,.14);--wt-teal:#7CCDE8;--wt-teal-soft:rgba(124,205,232,.12);--wt-tile:#26376F;--wt-tile-life:#14495F}
+/* 이 페이지만 쓰는 색 (연한 그레이). 배경 --bg, 글씨 --text, 버튼 --wt-btn, 고른 탭 --wt-on, 답 상자 --wt-box, 사진 없는 카드 --wt-tile */
+html[data-theme=light],html:not([data-theme]){--bg:#FCFBFA;--card:#fff;--text:#3D3C3B;--sub:#6B6A68;--line:#EBEBEA;--soft:#F3F3F2}
+/* 로고: 홈(site/index.html)과 똑같이 */
+html:not([data-theme=dark]) .logo a{color:#1F2A30}
+html:not([data-theme=dark]) .logo span{color:#0B74B8;background:linear-gradient(transparent 58%,#FFF06A 58%);padding:0 1px}
+.wt{--wt-red-text:#6A6763;--wt-teal:#4A4947;--wt-box:#F6F6F5;--wt-btn:#E6E5E3;--wt-on:#F3F3F2;--wt-edge:#DDDCDA;--wt-input:#D5D5D4;--wt-tile:#E6E5E3;--wt-tile-text:#3D3C3B}
+html[data-theme=dark] .wt{--wt-red-text:#C9C6C0;--wt-teal:#D8D5CF;--wt-box:#24272C;--wt-btn:#3A3D43;--wt-on:#2C2F35;--wt-edge:#6B6F77;--wt-input:#6B6F77;--wt-tile:#33363C;--wt-tile-text:#ECEEF1}
 .wt{padding-bottom:8px}
 .wt-eyebrow{margin:18px 0 0;font-size:.8125rem;font-weight:700;color:var(--wt-red-text)}
 .wt h1{margin:6px 0 0;font-size:1.875rem;font-weight:900;line-height:1.25;letter-spacing:-.03em}
 .wt-search{margin-top:16px;display:flex;gap:8px}
-.wt-search input{flex:1;min-width:0;height:48px;border:2px solid var(--text);border-radius:12px;padding:0 14px;font:inherit;font-size:1rem;background:var(--card);color:var(--text)}
-.wt-search button{height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--text);color:var(--bg);font-weight:700;font-size:.9375rem;cursor:pointer}
+.wt-search input{flex:1;min-width:0;height:48px;border:1.5px solid var(--wt-input);border-radius:12px;padding:0 14px;font:inherit;font-size:1rem;background:var(--card);color:var(--text)}
+.wt-search button{height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--wt-btn);color:var(--text);font-weight:700;font-size:.9375rem;cursor:pointer}
 .wt-chips{margin-top:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .wt-chips span{font-size:.75rem;color:var(--sub)}
 .wt-chip{padding:9px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.8125rem;font-weight:700;cursor:pointer;color:var(--text)}
 .wt .sk-tabs{position:sticky;top:3.25rem;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 0;margin:14px 0 6px}
-.wt .sk-tabs button{height:52px;border-radius:14px;border:2px solid var(--text);background:var(--card);cursor:pointer;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.wt .sk-tabs button{height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .wt .sk-tabs b{font-weight:900;font-size:1.0625rem}
 .wt .sk-tabs small{font-size:.6875rem;color:var(--sub)}
-.wt .sk-tabs button[aria-selected=true]{background:var(--text);color:var(--bg)}
-.wt .sk-tabs button[aria-selected=true] small{color:var(--line)}
+.wt .sk-tabs button[aria-selected=true]{background:var(--wt-on);border-color:var(--wt-edge)}
 .wt-feature{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;color:var(--text)}
 .wt-feature[hidden],.wt-item[hidden]{display:none}
-.wt-tile{position:relative;background:var(--wt-tile);color:#F6F4EE;display:flex;align-items:flex-end;padding:14px 16px;font-weight:900;letter-spacing:-.03em;overflow:hidden;background-size:cover;background-position:center}
-.wt-life .wt-tile,.wt-item.wt-life .wt-tile{background-color:var(--wt-tile-life)}
+.wt-tile{position:relative;background:var(--wt-tile);color:var(--wt-tile-text);display:flex;align-items:flex-end;padding:14px 16px;font-weight:900;letter-spacing:-.03em;overflow:hidden;background-size:cover;background-position:center}
 .wt-tile.has-img{color:transparent}
 .wt-feature .wt-tile{height:150px;font-size:2.25rem}
 /* 사진 있는 카드: 대표 카드는 사진을 크게, 인물 얼굴이 잘리지 않게 위쪽 기준으로 보여줘요 */
 .wt-tile.has-img{background-position:center 20%}
 .wt-feature .wt-tile.has-img{height:auto;aspect-ratio:16/9}
 .wt-item .wt-tile[style*="-lead.png"]{background-position:right center}
-.wt-badge{position:absolute;top:12px;left:12px;background:#FFD23F;color:#14204A;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:0}
-.wt-life .wt-badge{background:#fff;color:#0B6787}
+.wt-badge{position:absolute;top:12px;left:12px;background:#F6E7BF;color:#383735;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:0}
+.wt-life .wt-badge{background:#fff;color:#383735}
 .wt-fbody{padding:14px 16px 16px}
 .wt-meta{display:block;margin:0;font-size:.75rem;color:var(--sub)}
 .wt-feature h2{margin:6px 0 0;font-weight:800;font-size:1.1875rem;line-height:1.38;letter-spacing:-.02em}
-.wt-answer{margin:10px 0 0;padding:10px 12px;background:var(--wt-red-soft);border-radius:10px;font-size:.875rem;line-height:1.55}
+.wt-answer{margin:10px 0 0;padding:10px 12px;background:var(--wt-box);border-radius:10px;font-size:.875rem;line-height:1.55}
 .wt-answer b{color:var(--wt-red-text);margin-right:4px}
-.wt-todo{margin:8px 0 0;padding:10px 12px;background:var(--wt-teal-soft);border-radius:10px;font-size:.875rem;line-height:1.55}
+.wt-todo{margin:8px 0 0;padding:10px 12px;background:var(--wt-box);border-radius:10px;font-size:.875rem;line-height:1.55}
 .wt-todo b{color:var(--wt-teal);margin-right:4px}
-.wt-btn{margin-top:12px;display:flex;height:48px;align-items:center;justify-content:center;background:var(--wt-red);color:#fff;border-radius:12px;font-weight:700;font-size:.9375rem}
-.wt-life .wt-btn{background:var(--wt-life-btn)}
+.wt-btn{margin-top:12px;display:flex;height:48px;align-items:center;justify-content:center;background:var(--wt-btn);color:var(--text);border-radius:12px;font-weight:700;font-size:.9375rem}
 .wt-listhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:24px}
 .wt-listhead h2{font-size:1.0625rem;font-weight:800}
 .wt-listhead p{margin:0;font-size:.75rem;color:var(--sub)}
 .wt-filters{display:flex;gap:6px;margin:12px 0 4px;overflow-x:auto;padding-bottom:4px}
 .wt-filters button{flex:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:.8125rem;font-weight:700;color:var(--text);cursor:pointer}
-.wt-filters button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.wt-filters button[aria-pressed=true]{background:var(--wt-on);border-color:var(--wt-edge)}
 .wt-note{margin:12px 0 0;font-size:.8125rem;color:var(--sub)}
 .wt-note button{border:0;background:none;color:var(--wt-red-text);font-weight:700;font-size:.8125rem;cursor:pointer;padding:8px 4px}
 .wt-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--text)}
@@ -1456,7 +1456,7 @@ html[data-theme=dark] .wt{--wt-red-text:#9FBBFF;--wt-red-soft:rgba(120,160,255,.
 .wt-kind{display:inline-block;font-size:.6875rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);margin-right:4px}
 .wt-empty{padding:18px 16px;margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:14px;font-size:.875rem;line-height:1.6}
 .wt-empty a{color:var(--wt-red-text);font-weight:700}
-.wt-side{margin:22px 0 0;display:block;background:#14204A;color:#F2F2F2;border-radius:18px;padding:18px}
+.wt-side{margin:22px 0 0;display:block;background:#3F3E3C;color:#F2F2F2;border-radius:18px;padding:18px}
 .wt-side b{font-weight:900;font-size:1.25rem;color:#FF4F9A}
 .wt-side p{margin:6px 0 0;font-size:.8125rem;color:#C4C4CC;line-height:1.5}
 .wt-side span{display:inline-block;margin-top:10px;font-size:.8125rem;font-weight:700;color:#D6FF3F}

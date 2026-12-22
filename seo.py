@@ -569,6 +569,16 @@ def read_calendar():
     return out
 
 
+def cal_past(title):
+    """날짜가 지난 일정의 상태 글자 (제목 끝말로 판단: …마감 → 마감 / …지급·통지·발표, 수능 시행 → 완료 / 나머지 → 시행 중)"""
+    t = re.sub(r"\s*\([^)]*\)\s*$", "", title).strip()      # 제목 끝 괄호는 빼고 봐요
+    if re.search(r"(마감|종료)$", t):
+        return "마감"
+    if re.search(r"(지급|통지|발표|수능 시행)$", t):
+        return "완료"
+    return "시행 중"
+
+
 def cal_when(it, today):
     """날짜 표시와 D-day 글자"""
     d = it["date"]
@@ -577,7 +587,7 @@ def cal_when(it, today):
     dt = datetime.strptime(d, "%Y-%m-%d")
     left = (dt.date() - datetime.strptime(today, "%Y-%m-%d").date()).days
     label = f"{dt.month}월 {dt.day}일 ({WEEK[dt.weekday()]})"
-    return label, ("오늘" if left == 0 else f"D-{left}" if left > 0 else "시행 중")
+    return label, ("오늘" if left == 0 else f"D-{left}" if left > 0 else cal_past(it["title"]))
 
 
 def calendar_home(today, n=5):

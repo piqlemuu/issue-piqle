@@ -1403,7 +1403,7 @@ def _sk_items(explains):
 # - explain.md 의 '분야:' 로 칸이 정해져요. 직접 정하고 싶으면 editorial-articles.json 에 "tab": "생활" 또는 "화제".
 # - 카드 문구: editorial-articles.json 에 "card"(크게 보일 말, 줄바꿈은 |)와 "cardSub"(그 아래 짧은 제목)를 적어요.
 #   예) "card": "3년간|반값", "cardSub": "내 실손보험도 해당될까?"  둘 다 안 적으면 원래 제목이 나와요.
-# - 칸마다 최신 글 2개는 큰 카드, 나머지는 작은 색 카드로 나와요. 색은 순서대로 자동으로 돌아가요.
+# - 칸마다 최신 글 2개는 큰 카드, 나머지는 작은 색 카드로 나와요(사진이 있으면 사진도 같이). 색은 순서대로 자동으로 돌아가요.
 # 다른 스크립트(home_editorial, section_seo)가 찾는 표시(<div class="sk-tabs">, sk-row 카드)는 그대로 둬요.
 WT_NAME = "왜떴어?"
 WT_MARK = "<!-- WT_LAYOUT -->"
@@ -1475,9 +1475,25 @@ html[data-theme=dark] .wt .sk-tabs button[aria-selected=true]{background:#ECEEF1
 .wt-big.s{font-size:1.875rem}
 .wt-small{font-size:1rem;line-height:1.4;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .wt-only{font-size:1.1875rem;font-weight:900;line-height:1.36;letter-spacing:-.03em}
+/* 사진 있는 작은 카드: 사진 위, 카드 문구와 짧은 제목은 아래 (넓은 카드는 글 왼쪽, 사진 오른쪽) */
+.wt-item.pic{padding:0;gap:0;overflow:hidden;justify-content:flex-start}
+.wt-item.pic .wt-thumb{display:block;flex:1 0 148px;background-size:cover;background-position:center 20%}
+.wt-item.pic .wt-big br{display:none}
+.wt-item.pic .wt-big,.wt-item.pic .wt-big.s{display:block;margin-bottom:3px;font-size:1.3125rem;line-height:1.25;letter-spacing:-.04em}
+.wt-item.pic .wt-cap,.wt-item.pic .wt-only{flex:none;display:block;padding:11px 14px 0}
+.wt-item.pic .wt-small,.wt-item.pic .wt-only{font-size:.9375rem;font-weight:700;line-height:1.36;letter-spacing:-.02em}
+.wt-item.pic .wt-small{font-size:.875rem;font-weight:500;-webkit-line-clamp:3}
+.wt-item.pic .wt-meta{padding:5px 14px 12px}
 .wt-item.wide{grid-column:1/-1;min-height:184px;padding:20px}
 .wt-item.wide .wt-big{font-size:min(2.5rem,10.2vw)}
 .wt-item.wide .wt-only{font-size:1.5rem}
+.wt-item.wide.pic{display:grid;grid-template-columns:minmax(0,1fr) 62%;grid-template-rows:1fr auto;padding:0}
+.wt-item.wide.pic .wt-thumb{grid-column:2;grid-row:1/3;min-height:196px}
+.wt-item.wide.pic .wt-cap,.wt-item.wide.pic .wt-only{grid-column:1;grid-row:1;padding:18px 12px 0 16px}
+.wt-item.wide.pic .wt-big br{display:inline}
+.wt-item.wide.pic .wt-big,.wt-item.wide.pic .wt-big.s{margin-bottom:8px;font-size:min(1.5rem,6.2vw);line-height:1.2}
+.wt-item.wide.pic .wt-small{font-size:.9375rem;font-weight:700;-webkit-line-clamp:5}
+.wt-item.wide.pic .wt-meta{grid-column:1;grid-row:2;padding:8px 12px 16px 16px}
 .wt-item .wt-meta{color:inherit;font-weight:500}
 @media(max-width:350px){.wt-big,.wt-big.s{font-size:1.5625rem}}
 .wt-lead:focus-visible,.wt-item:focus-visible{outline:3px solid var(--wt-blue);outline-offset:3px}
@@ -1589,7 +1605,7 @@ def _wt_photo(it):
 
 
 def _wt_lines(text):
-    return "<br>".join(_sk_e(p.strip()) for p in str(text).split("|") if p.strip())
+    return " <br>".join(_sk_e(p.strip()) for p in str(text).split("|") if p.strip())
 
 
 def _wt_title(it):
@@ -1648,9 +1664,10 @@ def _wt_block(items):
         life = it["tab"] == "life"
         blob = " ".join([it["title"], it["name"], it["cat"], it.get("sum", ""), it.get("keyword", ""), str(it.get("card") or "").replace("|", " "), it.get("cardSub") or ""])
         rows.append(
-            f'<a class="wt-item sk-row{" wt-life" if life else ""}" data-tab="{it["tab"]}" data-c="{_sk_e(it["cat"])}"'
+            f'<a class="wt-item sk-row{" wt-life" if life else ""}{" pic" if _wt_photo(it) else ""}" data-tab="{it["tab"]}" data-c="{_sk_e(it["cat"])}"'
             + (' data-feature=""' if it["url"] in featured else "")
             + f' data-k="{_sk_e(blob)}" href="{_sk_e(it["url"])}">'
+            + (f'<span class="wt-thumb" aria-hidden="true" style="background-image:url(\'{_sk_e(_wt_photo(it))}\')"></span>' if _wt_photo(it) else "")
             + _wt_card(it)
             + f'<span class="wt-meta"><span class="wt-kind" hidden>{WT_TABS[it["tab"]]}</span>'
             + f'{_sk_e(it["cat"])} · {it["mins"]}분<span class="sr"> {_sk_e(_sk_date(it["date"]))}</span></span></a>')

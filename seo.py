@@ -1454,13 +1454,16 @@ html[data-theme=dark] .wt .sk-tabs button[aria-selected=true]{background:#ECEEF1
 .wt-l1 .wt-lmeta{color:#C3CCD3}
 .wt-l1 .wt-lsub{font-size:.9375rem;line-height:1.5;color:#DCE3E8;letter-spacing:-.01em}
 .wt-btn{margin-top:6px;display:flex;min-height:50px;align-items:center;justify-content:center;background:var(--wt-blue);color:#fff;border-radius:14px;font-weight:700;font-size:1rem;letter-spacing:0}
-/* 두 번째 카드 */
+/* 두 번째 카드: 사진이 있으면 카드 전체에 깔고, 없으면 색 바탕 */
 .wt-l2{background:var(--wt-peach);color:var(--wt-ink)}
 .wt-l2.wt-life{background:var(--wt-sky)}
-.wt-l2 .wt-pic{height:clamp(176px,34vw,260px)}
 .wt-l2 .wt-panel{min-height:150px;padding-bottom:0;font-size:min(3.75rem,15vw)}
 .wt-l2 .wt-lbody{gap:8px;padding:18px 20px 20px}
 .wt-l2 h2,.wt-l2 .wt-lh{font-size:1.5rem}
+.wt-l2.has-pic{min-height:clamp(290px,48vw,360px);justify-content:flex-end;background:var(--wt-lead);color:#fff}
+.wt-l2.has-pic .wt-pic{position:absolute;inset:0}
+.wt-l2.has-pic .wt-lbody{padding:110px 20px 20px;background:linear-gradient(rgba(20,32,43,0),rgba(20,32,43,.84) 100px,rgba(20,32,43,.94))}
+.wt-l2.has-pic .wt-lmeta{color:#DCE3E8}
 /* 작은 카드 */
 .wt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .wt-item{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:218px;padding:16px;border-radius:20px;background:var(--wt-sky);color:var(--wt-ink);word-break:keep-all;overflow-wrap:anywhere}
@@ -1638,7 +1641,7 @@ def _wt_lead(it, n):
         sub = ("할 일 · " + it["todo"]) if life and it.get("todo") else ""
         extra = ((f'<span class="wt-lsub">{_sk_e(sub)}</span>' if sub else "")
                  + f'<span class="wt-btn">{"지금 할 일 보기" if sub else "1분 해설 보기"}</span>')
-    return (f'<a class="wt-lead wt-l{n}{" wt-life" if life else ""}" data-tab="{it["tab"]}" href="{_sk_e(it["url"])}">'
+    return (f'<a class="wt-lead wt-l{n}{" wt-life" if life else ""}{" has-pic" if photo else ""}" data-tab="{it["tab"]}" href="{_sk_e(it["url"])}">'
             + ('<span class="wt-new">NEW</span>' if _wt_is_new(it) else "") + top
             + f'<span class="wt-lbody"><span class="wt-lmeta">{_sk_e(it["cat"])} · {_sk_e(_sk_date(it["date"]))} · {it["mins"]}분</span>'
             + f'{_wt_title(it)}{extra}</span></a>')

@@ -1475,24 +1475,28 @@ html[data-theme=dark] .wt .sk-tabs button[aria-selected=true]{background:#ECEEF1
 .wt-big.s{font-size:1.875rem}
 .wt-small{font-size:1rem;line-height:1.4;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .wt-only{font-size:1.1875rem;font-weight:900;line-height:1.36;letter-spacing:-.03em}
-/* 사진 있는 작은 카드: 사진 위, 카드 문구와 짧은 제목은 아래 (넓은 카드는 글 왼쪽, 사진 오른쪽) */
-.wt-item.pic{padding:0;gap:0;overflow:hidden;justify-content:flex-start}
-.wt-item.pic .wt-thumb{display:block;flex:1 0 148px;background-size:cover;background-position:center 20%}
-.wt-item.pic .wt-big br{display:none}
-.wt-item.pic .wt-big,.wt-item.pic .wt-big.s{display:block;margin-bottom:3px;font-size:1.3125rem;line-height:1.25;letter-spacing:-.04em}
-.wt-item.pic .wt-cap,.wt-item.pic .wt-only{flex:none;display:block;padding:11px 14px 0}
+/* 사진 있는 작은 카드: 사진을 카드 전체에 깔고 아래쪽을 어둡게 해서 글을 얹어요 (넓은 카드는 글 왼쪽, 사진 오른쪽) */
+.wt-item.pic{position:relative;padding:0;gap:0;overflow:hidden}
+.wt-item.pic .wt-thumb{display:block;background-size:cover;background-position:center 20%}
+.wt-item.pic .wt-big{display:block;margin-bottom:4px}
 .wt-item.pic .wt-small,.wt-item.pic .wt-only{font-size:.9375rem;font-weight:700;line-height:1.36;letter-spacing:-.02em}
-.wt-item.pic .wt-small{font-size:.875rem;font-weight:500;-webkit-line-clamp:3}
-.wt-item.pic .wt-meta{padding:5px 14px 12px}
+.wt-item.pic:not(.wide){min-height:240px;justify-content:flex-end;background:var(--wt-lead);color:#fff}
+.wt-item.pic:not(.wide) .wt-thumb{position:absolute;inset:0}
+.wt-item.pic:not(.wide) .wt-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,32,43,0) 28%,rgba(20,32,43,.82) 64%,rgba(20,32,43,.94))}
+.wt-item.pic:not(.wide) .wt-cap,.wt-item.pic:not(.wide) .wt-only,.wt-item.pic:not(.wide) .wt-meta{position:relative;flex:none}
+.wt-item.pic:not(.wide) .wt-cap,.wt-item.pic:not(.wide) .wt-only{display:block;padding:90px 14px 0}
+.wt-item.pic:not(.wide) .wt-big br{display:none}
+.wt-item.pic:not(.wide) .wt-big,.wt-item.pic:not(.wide) .wt-big.s{font-size:min(1.4375rem,6vw);line-height:1.22;letter-spacing:-.04em}
+.wt-item.pic:not(.wide) .wt-small{font-size:.875rem;-webkit-line-clamp:3}
+.wt-item.pic:not(.wide) .wt-meta{padding:6px 14px 14px;color:#DCE3E8}
 .wt-item.wide{grid-column:1/-1;min-height:184px;padding:20px}
 .wt-item.wide .wt-big{font-size:min(2.5rem,10.2vw)}
 .wt-item.wide .wt-only{font-size:1.5rem}
 .wt-item.wide.pic{display:grid;grid-template-columns:minmax(0,1fr) 62%;grid-template-rows:1fr auto;padding:0}
 .wt-item.wide.pic .wt-thumb{grid-column:2;grid-row:1/3;min-height:196px}
-.wt-item.wide.pic .wt-cap,.wt-item.wide.pic .wt-only{grid-column:1;grid-row:1;padding:18px 12px 0 16px}
-.wt-item.wide.pic .wt-big br{display:inline}
+.wt-item.wide.pic .wt-cap,.wt-item.wide.pic .wt-only{display:block;grid-column:1;grid-row:1;padding:18px 12px 0 16px}
 .wt-item.wide.pic .wt-big,.wt-item.wide.pic .wt-big.s{margin-bottom:8px;font-size:min(1.5rem,6.2vw);line-height:1.2}
-.wt-item.wide.pic .wt-small{font-size:.9375rem;font-weight:700;-webkit-line-clamp:5}
+.wt-item.wide.pic .wt-small{-webkit-line-clamp:5}
 .wt-item.wide.pic .wt-meta{grid-column:1;grid-row:2;padding:8px 12px 16px 16px}
 .wt-item .wt-meta{color:inherit;font-weight:500}
 @media(max-width:350px){.wt-big,.wt-big.s{font-size:1.5625rem}}

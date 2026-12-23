@@ -1065,9 +1065,10 @@ def build_all(details, old_snaps, now_iso, memes_dict, daily=None):
     # editorial-articles.json 글에 "keyword"가 있으면, 순위에 그 키워드가 뜰 때 '왜떴어?' 표시로 이어 줘요.
     try:
         for _it in _piqle_editorial_items():
-            _kw = str(_it.get("keyword") or "").strip()
-            if _kw and _kw in issues and _kw not in link_map and (OUT_DIR / _it["url"]).is_file():
-                link_map[_kw] = {"url": "i/" + _it["url"], "summary": [plain(_it.get("sum") or "")][:1]}
+            # 키워드가 여러 개면 쉼표로 나눠 적어요. 예: "대법원장 탄핵, 탄핵 규탄, 헌재 각하"
+            for _kw in (k.strip() for k in str(_it.get("keyword") or "").split(",")):
+                if _kw and _kw in issues and _kw not in link_map and (OUT_DIR / _it["url"]).is_file():
+                    link_map[_kw] = {"url": "i/" + _it["url"], "summary": [plain(_it.get("sum") or "")][:1]}
     except Exception as _err:
         print("[왜떴어] 순위 연결을 만들지 못했어요:", _err)
     (OUT_DIR / "index.html").write_text(build_index(explains), encoding="utf-8")

@@ -2,7 +2,9 @@
 """Post-build SEO improvements for ISSUE PIQLE calendar & Saekom index.
 
 Executed AFTER collect.py and home_editorial.py. This file changes only generated
-HTML under site/m/ and site/i/index.html. No source data or calendar dates altered.
+HTML under site/. No source data or calendar dates altered.
+Finally it adds a canonical URL (and a few descriptions) to pages that lack one;
+tags already present are never changed.
 """
 from __future__ import annotations
 import html
@@ -10,6 +12,7 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / 'site'
@@ -168,6 +171,49 @@ def editorial_index(path):
     print('[editorial index]',len(cards))
 
 
+# 검색 설명이 비어 있는 안내 페이지에만 넣어요. 페이지에 이미 설명이 있으면 그대로 둬요.
+DESCRIPTIONS = {
+    'about.html': '이슈피클은 여러 언론사의 기사 제목을 모아 지금 한국에서 많이 이야기되는 이슈를 30분마다 순위로 보여주는 서비스예요. 온도 계산법과 문의 방법을 안내해요.',
+    'copyright.html': '이슈피클의 저작권 정책이에요. 기사 제목·언론사 이름·원문 링크를 보여주는 방식과 영상·검색어 출처, 노출 중단 요청 방법을 안내해요.',
+    'privacy.html': '이슈피클의 개인정보처리방침 페이지예요. 이슈피클을 이용할 때 적용되는 개인정보 처리 기준을 확인할 수 있어요.',
+    'terms.html': '이슈피클의 이용약관 페이지예요. 이슈피클 서비스를 이용할 때 적용되는 조건과 안내를 확인할 수 있어요.',
+}
+
+
+def fill_missing_meta():
+    """대표 주소(canonical)나 설명이 없는 페이지에만 채워요. 새 글도 배포 때 자동으로 처리돼요."""
+    count = 0
+    for path in sorted(SITE.rglob('*.html')):
+        rel = path.relative_to(SITE).as_posix()
+        try:
+            with path.open(encoding='utf-8', newline='') as f:
+                source = f.read()
+        except UnicodeDecodeError:
+            print('[skip] not utf-8:', rel)
+            continue
+        end = re.search(r'</head\s*>', source, re.I)
+        if not end:
+            continue
+        # 주석·스크립트 안의 글자를 태그로 착각하지 않게 빼고 확인
+        head = re.sub(r'<!--.*?-->|<(script|style)\b.*?</\1\s*>', '', source[:end.start()], flags=re.S | re.I)
+        tags = re.findall(r'<(?:meta|link)\b[^>]*>', head, re.I)
+        if any(re.search(r'noindex|http-equiv\s*=\s*["\']?refresh', t, re.I) for t in tags):
+            continue
+        add = []
+        if rel in DESCRIPTIONS and not any(re.search(r'\bname\s*=\s*["\']?description\b', t, re.I) for t in tags):
+            add.append('<meta name="description" content="' + meta_escape(DESCRIPTIONS[rel]) + '">')
+        if not any(re.search(r'\brel\s*=\s*["\']?canonical\b', t, re.I) for t in tags):
+            target = rel[:-len('index.html')] if rel == 'index.html' or rel.endswith('/index.html') else rel
+            add.append('<link rel="canonical" href="' + meta_escape(BASE + quote(target)) + '">')
+        if add:
+            source = source[:end.start()] + '\n'.join(add) + '\n' + source[end.start():]
+            with path.open('w', encoding='utf-8', newline='') as f:
+                f.write(source)
+            count += 1
+            print('[meta]', rel)
+    print('[meta] filled:', count)
+
+
 def main():
     m = SITE/'m'
     if not (m/'index.html').exists():
@@ -179,6 +225,7 @@ def main():
     if not i.exists():
         raise FileNotFoundError('No Saekom index: run collect.py first')
     editorial_index(i)
+    fill_missing_meta()
 
 
 if __name__=='__main__': main()

@@ -1439,6 +1439,8 @@ html[data-theme=dark] .wt{--wt-red-text:#C9C6C0;--wt-teal:#D8D5CF;--wt-box:#2427
 .wt-todo{margin:8px 0 0;padding:10px 12px;background:var(--wt-box);border-radius:10px;font-size:.875rem;line-height:1.55}
 .wt-todo b{color:var(--wt-teal);margin-right:4px}
 .wt-btn{margin-top:12px;display:flex;height:48px;align-items:center;justify-content:center;background:var(--wt-btn);color:var(--text);border-radius:12px;font-weight:700;font-size:.9375rem}
+/* '1분 해설 보기' 버튼: 로고 '피클' 글자와 같은 파랑 */
+.wt-btn.wt-btn-logo{background:#0B74B8;color:#fff}
 .wt-listhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:24px}
 .wt-listhead h2{font-size:1.0625rem;font-weight:800}
 .wt-listhead p{margin:0;font-size:.75rem;color:var(--sub)}
@@ -1564,7 +1566,7 @@ def _wt_block(items):
             + f'<h2>{_sk_e(first["title"])}</h2>'
             + (f'<span class="wt-answer" style="display:block"><b>한 줄 답</b>{_sk_e(first["sum"])}</span>' if first.get("sum") else "")
             + (f'<span class="wt-todo" style="display:block"><b>지금 할 일</b>{_sk_e(first["todo"])}</span>' if first.get("todo") else "")
-            + f'<span class="wt-btn">{"지금 할 일 보기" if life and first.get("todo") else "1분 해설 보기"}</span>'
+            + ('<span class="wt-btn">지금 할 일 보기</span>' if life and first.get("todo") else '<span class="wt-btn wt-btn-logo">1분 해설 보기</span>')
             + "</span></a>")
     for it in items:
         life = it["tab"] == "life"

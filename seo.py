@@ -10,7 +10,7 @@ import html
 import json
 import re
 import urllib.parse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
@@ -1401,6 +1401,9 @@ def _sk_items(explains):
 # - 생활: 돈·제도·쇼핑·보안처럼 내 생활에 바로 영향이 있는 글. editorial-articles.json 에 "todo"(지금 할 일)를 적으면 카드에 같이 보여요.
 # - 화제: 연예·스포츠·커뮤니티·사회·밈.
 # - explain.md 의 '분야:' 로 칸이 정해져요. 직접 정하고 싶으면 editorial-articles.json 에 "tab": "생활" 또는 "화제".
+# - 카드 문구: editorial-articles.json 에 "card"(크게 보일 말, 줄바꿈은 |)와 "cardSub"(그 아래 짧은 제목)를 적어요.
+#   예) "card": "3년간|반값", "cardSub": "내 실손보험도 해당될까?"  둘 다 안 적으면 원래 제목이 나와요.
+# - 칸마다 최신 글 2개는 큰 카드, 나머지는 작은 색 카드로 나와요. 색은 순서대로 자동으로 돌아가요.
 # 다른 스크립트(home_editorial, section_seo)가 찾는 표시(<div class="sk-tabs">, sk-row 카드)는 그대로 둬요.
 WT_NAME = "왜떴어?"
 WT_MARK = "<!-- WT_LAYOUT -->"
@@ -1413,8 +1416,10 @@ html[data-theme=light],html:not([data-theme]){--bg:#FCFBFA;--card:#fff;--text:#3
 /* 로고: 홈(site/index.html)과 똑같이 */
 html:not([data-theme=dark]) .logo a{color:#1F2A30}
 html:not([data-theme=dark]) .logo span{color:#0B74B8;background:linear-gradient(transparent 58%,#FFF06A 58%);padding:0 1px}
-.wt{--wt-point:#EEFFC4;--wt-red-text:#6A6763;--wt-teal:#4A4947;--wt-box:#F6F6F5;--wt-btn:#E6E5E3;--wt-on:#F3F3F2;--wt-edge:#DDDCDA;--wt-input:#D5D5D4;--wt-tile:#E6E5E3;--wt-tile-text:#3D3C3B}
-html[data-theme=dark] .wt{--wt-red-text:#C9C6C0;--wt-teal:#D8D5CF;--wt-box:#24272C;--wt-btn:#3A3D43;--wt-on:#2C2F35;--wt-edge:#6B6F77;--wt-input:#6B6F77;--wt-tile:#33363C;--wt-tile-text:#ECEEF1}
+.wt{--wt-point:#EEFFC4;--wt-red-text:#6A6763;--wt-teal:#4A4947;--wt-box:#F6F6F5;--wt-btn:#E6E5E3;--wt-on:#F3F3F2;--wt-edge:#DDDCDA;--wt-input:#D5D5D4;--wt-tile:#E6E5E3;--wt-tile-text:#3D3C3B;
+/* 카드 색: 파랑·연두·버터·남색·살구·하늘 */
+--wt-ink:#1F2A30;--wt-blue:#0B74B8;--wt-lime:#D5E5A3;--wt-butter:#F6E27F;--wt-navy:#1F2A30;--wt-peach:#F4D3C8;--wt-sky:#BDD9E8;--wt-lead:#14202B}
+html[data-theme=dark] .wt{--wt-red-text:#C9C6C0;--wt-teal:#D8D5CF;--wt-box:#24272C;--wt-btn:#3A3D43;--wt-on:#2C2F35;--wt-edge:#6B6F77;--wt-input:#6B6F77;--wt-tile:#33363C;--wt-tile-text:#ECEEF1;--wt-lime:#B4C680;--wt-butter:#DCC766;--wt-navy:#33424C;--wt-peach:#D9B0A2;--wt-sky:#98BDD0;--wt-lead:#1A2833}
 .wt{padding-bottom:8px}
 .wt-eyebrow{margin:18px 0 0;font-size:.8125rem;font-weight:700;color:var(--wt-red-text)}
 .wt h1{margin:6px 0 0;font-size:1.875rem;font-weight:900;line-height:1.25;letter-spacing:-.03em}
@@ -1425,48 +1430,69 @@ html[data-theme=dark] .wt{--wt-red-text:#C9C6C0;--wt-teal:#D8D5CF;--wt-box:#2427
 .wt-chips span{font-size:.75rem;color:var(--sub)}
 .wt-chip{padding:9px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.8125rem;font-weight:700;cursor:pointer;color:var(--text)}
 .wt .sk-tabs{position:sticky;top:3.25rem;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 0;margin:14px 0 6px}
-.wt .sk-tabs button{height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
-.wt .sk-tabs b{font-weight:900;font-size:1.0625rem}
-.wt .sk-tabs small{font-size:.6875rem;color:var(--sub)}
-.wt .sk-tabs button[aria-selected=true]{background:var(--wt-on);border-color:var(--wt-edge)}
-.wt .sk-tabs button[aria-selected=true] b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--wt-point);box-shadow:0 0 0 1px rgba(61,60,59,.28);vertical-align:.12em}
-.wt-feature{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;color:var(--text)}
-.wt-feature[hidden],.wt-item[hidden]{display:none}
-.wt-tile{position:relative;background:var(--wt-tile);color:var(--wt-tile-text);display:flex;align-items:flex-end;padding:14px 16px;font-weight:900;letter-spacing:-.03em;overflow:hidden;background-size:cover;background-position:center}
-.wt-tile.has-img{color:transparent}
-.wt-feature .wt-tile{height:150px;font-size:2.25rem}
-/* 사진 있는 카드: 대표 카드는 사진을 크게, 인물 얼굴이 잘리지 않게 위쪽 기준으로 보여줘요 */
-.wt-tile.has-img{background-position:center 20%}
-.wt-feature .wt-tile.has-img{height:auto;aspect-ratio:16/9}
-.wt-item .wt-tile[style*="-lead.png"]{background-position:right center}
-.wt-badge{position:absolute;top:12px;left:12px;background:var(--wt-point);color:#2B2A29;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:0}
-.wt-life .wt-badge{background:var(--wt-point);color:#2B2A29}
-.wt-fbody{padding:14px 16px 16px}
+.wt .sk-tabs button{height:48px;border-radius:999px;border:1.5px solid var(--wt-edge);background:var(--card);cursor:pointer;color:var(--text)}
+.wt .sk-tabs b{font-weight:700;font-size:1rem}
+.wt .sk-tabs button[aria-selected=true]{background:var(--wt-ink);border-color:var(--wt-ink);color:#fff}
+html[data-theme=dark] .wt .sk-tabs button[aria-selected=true]{background:#ECEEF1;border-color:#ECEEF1;color:#1A1C20}
+.wt-lead[hidden],.wt-item[hidden],.wt-more[hidden]{display:none}
+/* 큰 카드 */
+.wt-lead{position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;margin-bottom:16px;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.03em}
+.wt-lh{display:block}
+.wt-lead h2:not(.sr),.wt-lh{margin:0;font-weight:900;line-height:1.32;letter-spacing:-.03em}
+.wt-pic{display:block;background-size:cover;background-position:center 20%}
+.wt-new{position:absolute;top:14px;left:14px;z-index:1;padding:6px 12px;border-radius:999px;background:#FFF06A;color:#1F2A30;font-size:.8125rem;font-weight:900;letter-spacing:0;line-height:1.3}
+.wt-lbody{position:relative;display:flex;flex-direction:column}
+.wt-lmeta{font-size:.8125rem;font-weight:500;letter-spacing:0}
+.wt-panel{display:flex;align-items:flex-end;padding:56px 20px 24px;font-weight:900;line-height:1.08;letter-spacing:-.06em}
+/* 첫 카드: 사진이 아래 글과 그라데이션으로 이어져요 */
+.wt-l1{background:var(--wt-lead);color:#fff}
+.wt-l1 .wt-pic{height:clamp(330px,56vw,420px)}
+.wt-l1 .wt-pic+.wt-lbody{margin:-150px -1px 0;padding:88px 21px 20px;background:linear-gradient(transparent 0,color-mix(in srgb,var(--wt-lead) 86%,transparent) 84px,var(--wt-lead) 150px)}
+.wt-l1 .wt-panel{min-height:250px;font-size:min(5.25rem,21vw);background:linear-gradient(var(--wt-blue) 40%,var(--wt-lead))}
+.wt-l1 .wt-lbody{gap:10px;padding:18px 20px 20px}
+.wt-l1 h2,.wt-l1 .wt-lh{font-size:1.625rem}
+.wt-l1 .wt-lmeta{color:#C3CCD3}
+.wt-l1 .wt-lsub{font-size:.9375rem;line-height:1.5;color:#DCE3E8;letter-spacing:-.01em}
+.wt-btn{margin-top:6px;display:flex;min-height:50px;align-items:center;justify-content:center;background:var(--wt-blue);color:#fff;border-radius:14px;font-weight:700;font-size:1rem;letter-spacing:0}
+/* 두 번째 카드 */
+.wt-l2{background:var(--wt-peach);color:var(--wt-ink)}
+.wt-l2.wt-life{background:var(--wt-sky)}
+.wt-l2 .wt-pic{height:clamp(176px,34vw,260px)}
+.wt-l2 .wt-panel{min-height:150px;padding-bottom:0;font-size:min(3.75rem,15vw)}
+.wt-l2 .wt-lbody{gap:8px;padding:18px 20px 20px}
+.wt-l2 h2,.wt-l2 .wt-lh{font-size:1.5rem}
+/* 작은 카드 */
+.wt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.wt-item{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:218px;padding:16px;border-radius:20px;background:var(--wt-sky);color:var(--wt-ink);word-break:keep-all;overflow-wrap:anywhere}
+.wt-item.c0{background:var(--wt-blue);color:#fff}
+.wt-item.c1{background:var(--wt-lime)}
+.wt-item.c2{background:var(--wt-butter)}
+.wt-item.c3{background:var(--wt-navy);color:#fff}
+.wt-item.c4{background:var(--wt-peach)}
+.wt-only{margin:0}
+.wt-cap{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px;font-weight:700}
+.wt-big{font-size:2.125rem;font-weight:900;line-height:1.15;letter-spacing:-.05em}
+.wt-big.s{font-size:1.875rem}
+.wt-small{font-size:1rem;line-height:1.4;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.wt-only{font-size:1.1875rem;font-weight:900;line-height:1.36;letter-spacing:-.03em}
+.wt-item.wide{grid-column:1/-1;min-height:184px;padding:20px}
+.wt-item.wide .wt-big{font-size:min(2.5rem,10.2vw)}
+.wt-item.wide .wt-only{font-size:1.5rem}
+.wt-item .wt-meta{color:inherit;font-weight:500}
+@media(max-width:350px){.wt-big,.wt-big.s{font-size:1.5625rem}}
+.wt-lead:focus-visible,.wt-item:focus-visible{outline:3px solid var(--wt-blue);outline-offset:3px}
+.wt-item:hover .wt-small,.wt-item:hover .wt-only,.wt-lead:hover h2,.wt-lead:hover .wt-lh{text-decoration:underline;text-underline-offset:3px}
+.wt-more{width:100%;min-height:52px;margin-top:16px;border:1.5px solid var(--text);border-radius:14px;background:transparent;color:var(--text);font:inherit;font-size:1rem;font-weight:700;cursor:pointer}
 .wt-meta{display:block;margin:0;font-size:.75rem;color:var(--sub)}
-.wt-feature h2{margin:6px 0 0;font-weight:800;font-size:1.1875rem;line-height:1.38;letter-spacing:-.02em}
-.wt-answer{margin:10px 0 0;padding:10px 12px;background:var(--wt-box);border-radius:10px;font-size:.875rem;line-height:1.55}
-.wt-answer b{color:var(--wt-red-text);margin-right:4px}
-.wt-todo{margin:8px 0 0;padding:10px 12px;background:var(--wt-box);border-radius:10px;font-size:.875rem;line-height:1.55}
-.wt-todo b{color:var(--wt-teal);margin-right:4px}
-.wt-btn{margin-top:12px;display:flex;height:48px;align-items:center;justify-content:center;background:var(--wt-btn);color:var(--text);border-radius:12px;font-weight:700;font-size:.9375rem}
-/* '1분 해설 보기' 버튼: 로고 '피클' 글자와 같은 파랑 */
-.wt-btn.wt-btn-logo{background:#0B74B8;color:#fff}
 .wt-listhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:24px}
-.wt-listhead h2{font-size:1.0625rem;font-weight:800}
-.wt-listhead p{margin:0;font-size:.75rem;color:var(--sub)}
+.wt-listhead h2{margin:0;font-size:1.3125rem;font-weight:900;letter-spacing:-.03em}
 .wt-filters{display:flex;gap:6px;margin:12px 0 4px;overflow-x:auto;padding-bottom:4px}
 .wt-filters button{flex:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:.8125rem;font-weight:700;color:var(--text);cursor:pointer}
 .wt-filters button[aria-pressed=true]{background:var(--wt-on);border-color:var(--wt-edge)}
 .wt-note{margin:12px 0 0;font-size:.8125rem;color:var(--sub)}
 .wt-note button{border:0;background:none;color:var(--wt-red-text);font-weight:700;font-size:.8125rem;cursor:pointer;padding:8px 4px}
-.wt-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--text)}
-.wt-item .wt-tile{width:64px;height:64px;flex:none;border-radius:12px;padding:8px;font-size:.8125rem;line-height:1.15}
-.wt-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
-.wt-item h3{margin:0;font-size:.9375rem;font-weight:700;line-height:1.4}
-.wt-item .sk-sum{margin:0;font-size:.8125rem;color:var(--sub);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.wt-item .wt-do{font-size:.8125rem;line-height:1.45;color:var(--wt-teal);font-weight:700}
-.wt-item:hover h3{text-decoration:underline}
-.wt-kind{display:inline-block;font-size:.6875rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);margin-right:4px}
+.wt-kind{display:inline-block;font-weight:700;margin-right:4px}
+.wt-kind[hidden]{display:none}
 .wt-empty{padding:18px 16px;margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:14px;font-size:.875rem;line-height:1.6}
 .wt-empty a{color:var(--wt-red-text);font-weight:700}
 .wt-side{margin:22px 0 0;display:block;background:#3F3E3C;color:#F2F2F2;border-radius:18px;padding:18px}
@@ -1482,12 +1508,13 @@ var root=document.getElementById('wt');if(!root)return;
 var tabsBox=root.querySelector('.sk-tabs');tabsBox.setAttribute('role','tablist');tabsBox.setAttribute('aria-label','해설 종류');
 var tabs=[].slice.call(tabsBox.querySelectorAll('button'));
 var items=[].slice.call(root.querySelectorAll('.wt-item'));
-var feats=[].slice.call(root.querySelectorAll('.wt-feature'));
+var feats=[].slice.call(root.querySelectorAll('.wt-lead'));
 var filters=document.getElementById('wt-filters'),note=document.getElementById('wt-note'),empty=document.getElementById('wt-empty');
 var q=document.getElementById('wt-q'),head=document.getElementById('wt-listtitle');
 var CATS=JSON.parse(root.getAttribute('data-cats'));
 var FIRST=root.getAttribute('data-first')==='buzz'?'buzz':'life';
 var st={tab:FIRST,cat:'전체',q:''};
+var STEP=5,shown=STEP,more=document.getElementById('wt-more');
 var p=new URLSearchParams(location.search);if(p.get('tab')==='buzz'||p.get('tab')==='life')st.tab=p.get('tab');if(p.get('q')){st.q=p.get('q').trim();q.value=st.q;}
 function norm(s){return String(s||'').toLowerCase().replace(/\\s+/g,'');}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1498,29 +1525,37 @@ function render(){
  feats.forEach(function(f){f.hidden=!!nq||f.getAttribute('data-tab')!==st.tab;});
  filters.hidden=!!nq;
  filters.innerHTML=(['전체'].concat(CATS[st.tab]||[])).map(function(c){return '<button type="button" data-cat="'+esc(c)+'" aria-pressed="'+(st.cat===c)+'">'+esc(c)+'</button>';}).join('');
- var n=0;
+ var n=0,vis=[];
  items.forEach(function(a){
   var ok;
   if(nq){ok=norm(a.getAttribute('data-k')).indexOf(nq)>-1;}
   else{ok=a.getAttribute('data-tab')===st.tab&&(st.cat==='전체'?!a.hasAttribute('data-feature'):a.getAttribute('data-c')===st.cat);}
-  a.hidden=!ok;if(ok)n++;
+  a.hidden=!ok;if(ok){vis.push(a);n++;}
   var k=a.querySelector('.wt-kind');if(k)k.hidden=!nq;
  });
- head.textContent=nq?'검색 결과':(st.tab==='life'?'생활':'화제')+' 최신 해설';
+ var lim=nq?n:Math.min(shown,n);
+ vis.forEach(function(a,i){
+  a.hidden=i>=lim;
+  var c=i%5,last=i===lim-1;
+  a.className=a.className.replace(/ c\\d| wide/g,'')+' c'+c+(c===2||(last&&(c===0||c===3))?' wide':'');
+ });
+ more.hidden=lim>=n;
+ head.textContent=nq?'검색 결과':(st.tab==='life'?'알아두면 돈 되는 이슈':'놓치면 아쉬운 이슈');
  if(nq){note.hidden=false;note.innerHTML='‘'+esc(st.q)+'’ 해설 '+n+'개 · 생활·화제 모두에서 찾았어요 <button type="button" id="wt-clear">검색 지우기</button>';document.getElementById('wt-clear').onclick=function(){setQ('');q.focus();};}
  else note.hidden=true;
  empty.hidden=n>0;
  if(!n){empty.querySelector('b').textContent=nq?'아직 ‘'+st.q+'’ 해설이 없어요.':'아직 이 분야 해설이 없어요.';}
 }
+more.addEventListener('click',function(){var i=shown;shown+=STEP*2;render();var f=items.filter(function(a){return !a.hidden;})[i];if(f)f.focus({preventScroll:true});});
 function setQ(v){st.q=v.trim();q.value=st.q;sync();render();}
-function setTab(t){st.tab=t;st.cat='전체';st.q='';q.value='';sync();render();}
+function setTab(t){shown=STEP;st.tab=t;st.cat='전체';st.q='';q.value='';sync();render();}
 function jump(){head.scrollIntoView({behavior:'smooth',block:'start'});}
 document.getElementById('wt-form').addEventListener('submit',function(e){e.preventDefault();setQ(q.value);jump();});
 q.addEventListener('input',function(){st.q=q.value.trim();render();});
 root.querySelectorAll('.wt-chip').forEach(function(b){b.addEventListener('click',function(){setQ(b.getAttribute('data-q'));jump();});});
 tabs.forEach(function(b){b.addEventListener('click',function(){setTab(b.getAttribute('data-tab'));});
  b.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var t=st.tab==='life'?'buzz':'life';setTab(t);tabsBox.querySelector('[data-tab='+t+']').focus();}});});
-filters.addEventListener('click',function(e){var c=e.target.getAttribute('data-cat');if(!c)return;st.cat=c;render();});
+filters.addEventListener('click',function(e){var c=e.target.getAttribute('data-cat');if(!c)return;shown=STEP;st.cat=c;render();});
 render();
 })();</script>"""
 
@@ -1545,14 +1580,58 @@ def _wt_items(explains):
     return out
 
 
-def _wt_tile(it, badge=""):
+def _wt_photo(it):
+    """큰 카드에 쓸 사진 주소. 글자가 들어간 대표 그림(-lead.png)은 문구와 겹치니 쓰지 않아요."""
     img = str(it.get("img") or "")
-    style = ""
-    cls = "wt-tile"
-    if img and not img.lower().startswith(("javascript:", "data:")):
-        style = f' style="background-image:url(\'{_sk_e(img)}\')"'
-        cls += " has-img"
-    return f'<span class="{cls}" aria-hidden="true"{style}>{badge}{_sk_e(it["name"])}</span>'
+    if not img or img.lower().startswith(("javascript:", "data:")) or img.lower().endswith("-lead.png"):
+        return ""
+    return img
+
+
+def _wt_lines(text):
+    return "<br>".join(_sk_e(p.strip()) for p in str(text).split("|") if p.strip())
+
+
+def _wt_title(it):
+    """화면에는 짧은 카드 제목을, 화면 읽기 프로그램과 다른 스크립트에는 원래 제목을 줘요."""
+    if not it.get("cardSub"):
+        return f'<h2>{_sk_e(it["title"])}</h2>'
+    return f'<h2 class="sr">{_sk_e(it["title"])}</h2><span class="wt-lh" aria-hidden="true">{_sk_e(it["cardSub"])}</span>'
+
+
+def _wt_is_new(it):
+    """오늘·어제 올린 글 (한국 시간)"""
+    try:
+        today = (datetime.now(timezone.utc) + timedelta(hours=9)).date()
+        return 0 <= (today - datetime.strptime(it["date"], "%Y-%m-%d").date()).days <= 1
+    except Exception:
+        return False
+
+
+def _wt_lead(it, n):
+    life = it["tab"] == "life"
+    photo = _wt_photo(it)
+    top = (f'<span class="wt-pic" aria-hidden="true" style="background-image:url(\'{_sk_e(photo)}\')"></span>' if photo
+           else f'<span class="wt-panel" aria-hidden="true"><span>{_wt_lines(it.get("card") or it["name"])}</span></span>')
+    extra = ""
+    if n == 1:
+        sub = ("할 일 · " + it["todo"]) if life and it.get("todo") else ""
+        extra = ((f'<span class="wt-lsub">{_sk_e(sub)}</span>' if sub else "")
+                 + f'<span class="wt-btn">{"지금 할 일 보기" if sub else "1분 해설 보기"}</span>')
+    return (f'<a class="wt-lead wt-l{n}{" wt-life" if life else ""}" data-tab="{it["tab"]}" href="{_sk_e(it["url"])}">'
+            + ('<span class="wt-new">NEW</span>' if _wt_is_new(it) else "") + top
+            + f'<span class="wt-lbody"><span class="wt-lmeta">{_sk_e(it["cat"])} · {_sk_e(_sk_date(it["date"]))} · {it["mins"]}분</span>'
+            + f'{_wt_title(it)}{extra}</span></a>')
+
+
+def _wt_card(it):
+    if not it.get("card"):
+        return f'<h3 class="wt-only">{_sk_e(it.get("cardSub") or it["title"])}</h3>'
+    # 한 줄이 길면 글자를 조금 줄여요
+    wide = max(sum(1 if ord(c) > 0x2E80 else .3 if c == " " else .58 for c in p.strip()) for p in it["card"].split("|"))
+    return (f'<h3 class="sr">{_sk_e(it["title"])}</h3><span class="wt-cap" aria-hidden="true">'
+            f'<span class="wt-big{" s" if wide > 4.1 else ""}">{_wt_lines(it["card"])}</span>'
+            f'<span class="wt-small">{_sk_e(it.get("cardSub") or it["title"])}</span></span>')
 
 
 def _wt_block(items):
@@ -1562,35 +1641,19 @@ def _wt_block(items):
             cats[it["tab"]].append(it["cat"])
     feats, rows, featured = [], [], set()
     for tab in WT_TABS:
-        first = next((it for it in items if it["tab"] == tab), None)
-        if not first:
-            continue
-        featured.add(first["url"])
-        life = tab == "life"
-        badge = '<span class="wt-badge">' + ("지금 할 일 있어요" if life and first.get("todo") else "왜 떴어?") + "</span>"
-        feats.append(
-            f'<a class="wt-feature{" wt-life" if life else ""}" data-tab="{tab}" href="{_sk_e(first["url"])}">'
-            + _wt_tile(first, badge)
-            + '<span class="wt-fbody" style="display:block">'
-            + f'<span class="wt-meta">{_sk_e(first["cat"])} · {_sk_e(_sk_date(first["date"]))} · 새콤기자 · {first["mins"]}분</span>'
-            + f'<h2>{_sk_e(first["title"])}</h2>'
-            + (f'<span class="wt-answer" style="display:block"><b>한 줄 답</b>{_sk_e(first["sum"])}</span>' if first.get("sum") else "")
-            + (f'<span class="wt-todo" style="display:block"><b>지금 할 일</b>{_sk_e(first["todo"])}</span>' if first.get("todo") else "")
-            + ('<span class="wt-btn">지금 할 일 보기</span>' if life and first.get("todo") else '<span class="wt-btn wt-btn-logo">1분 해설 보기</span>')
-            + "</span></a>")
+        for n, it in enumerate([it for it in items if it["tab"] == tab][:2], 1):
+            featured.add(it["url"])
+            feats.append(_wt_lead(it, n))
     for it in items:
         life = it["tab"] == "life"
-        blob = " ".join([it["title"], it["name"], it["cat"], it.get("sum", ""), it.get("keyword", "")])
-        line = (f'<span class="wt-do">할 일 · {_sk_e(it["todo"])}</span>' if life and it.get("todo")
-                else f'<p class="sk-sum">{_sk_e(it.get("sum", ""))}</p>')
+        blob = " ".join([it["title"], it["name"], it["cat"], it.get("sum", ""), it.get("keyword", ""), str(it.get("card") or "").replace("|", " "), it.get("cardSub") or ""])
         rows.append(
             f'<a class="wt-item sk-row{" wt-life" if life else ""}" data-tab="{it["tab"]}" data-c="{_sk_e(it["cat"])}"'
             + (' data-feature=""' if it["url"] in featured else "")
             + f' data-k="{_sk_e(blob)}" href="{_sk_e(it["url"])}">'
-            + _wt_tile(it)
-            + f'<span class="wt-txt"><h3>{_sk_e(it["title"])}</h3>{line}'
+            + _wt_card(it)
             + f'<span class="wt-meta"><span class="wt-kind" hidden>{WT_TABS[it["tab"]]}</span>'
-            + f'{_sk_e(it["cat"])} · {_sk_e(_sk_date(it["date"]))} · {it["mins"]}분</span></span></a>')
+            + f'{_sk_e(it["cat"])} · {it["mins"]}분<span class="sr"> {_sk_e(_sk_date(it["date"]))}</span></span></a>')
     chips_src = [it["name"] for it in items[:4]]
     chips = "".join(f'<button type="button" class="wt-chip" data-q="{_sk_e(c)}">{_sk_e(c)}</button>' for c in chips_src)
     return (WT_MARK + WT_CSS
@@ -1602,13 +1665,14 @@ def _wt_block(items):
         + '<input id="wt-q" type="search" placeholder="궁금한 이름·단어" autocomplete="off" enterkeyhint="search">'
         + '<button type="submit">찾기</button></form>'
         + f'<div class="wt-chips" aria-label="최근 해설 키워드"><span>최근 뜬</span>{chips}</div>'
-        + '<div class="sk-tabs"><button type="button" data-tab="life"><b>생활</b><small>지금 할 일까지</small></button>'
-        + '<button type="button" data-tab="buzz"><b>화제</b><small>왜 떴는지까지</small></button></div>'
+        + '<div class="sk-tabs"><button type="button" data-tab="life"><b>생활</b></button>'
+        + '<button type="button" data-tab="buzz"><b>화제</b></button></div>'
         + "".join(feats)
-        + '<div class="wt-listhead"><h2 id="wt-listtitle">최신 해설</h2><p>근거 기사 2곳 이상 확인한 것만</p></div>'
+        + '<div class="wt-listhead"><h2 id="wt-listtitle">최신 해설</h2></div>'
         + '<div class="wt-filters" id="wt-filters" role="group" aria-label="분야 고르기"></div>'
         + '<p class="wt-note" id="wt-note" hidden></p>'
         + '<div class="wt-list">' + "".join(rows) + '</div>'
+        + '<button type="button" class="wt-more" id="wt-more" hidden>지난 이슈 더 보기</button>'
         + '<div class="wt-empty" id="wt-empty" hidden><b></b><br>새콤기자는 근거 기사가 2곳 이상 나온 이슈만 써요. '
         + '지금 뜨는 이슈는 <a href="../">실시간 이슈 순위</a>에서 먼저 확인해 보세요.</div>'
         + '<a class="wt-side" href="tteokbap.html"><b>떡밥정리소</b><p>팬 시선으로 이어 보는 정리 모음은 따로 모았어요. '

@@ -10,7 +10,8 @@
     "author": "새콤기자",
     "name": "대학생 총궐기",
     "tab": "화제",
-    "keyword": "대학생 총궐기, 탄핵 규탄"
+    "keyword": "대학생 총궐기, 탄핵 규탄",
+    "card": "신촌|총궐기"
   },
   {
     "title": "대학가로 번진 ‘대법원장 탄핵 규탄’…‘헌재 각하’는 무슨 뜻?",
@@ -24,7 +25,8 @@
     "name": "대법원장 탄핵",
     "tab": "화제",
     "keyword": "대법원장 탄핵, 탄핵 규탄, 헌재 각하",
-    "updated": "2026-12-23"
+    "updated": "2026-12-23",
+    "card": "헌재|각하?"
   },
   {
     "title": "허경환 결혼·임신 동시 발표…결혼식은 언제, 예비 신부는?",
@@ -37,7 +39,9 @@
     "author": "새콤기자",
     "name": "허경환",
     "tab": "화제",
-    "keyword": "허경환"
+    "keyword": "허경환",
+    "card": "자필|편지",
+    "cardSub": "허경환, 결혼식은 언제?"
   },
   {
     "title": "실손보험 5세대로 바꾸면 3년간 반값, 내 보험도 해당될까?",
@@ -51,7 +55,9 @@
     "name": "실손보험",
     "tab": "생활",
     "keyword": "실손보험",
-    "todo": "‘내보험찾아줌’에서 내 실손보험 가입 시기부터 확인해요."
+    "todo": "‘내보험찾아줌’에서 내 실손보험 가입 시기부터 확인해요.",
+    "card": "3년간|반값",
+    "cardSub": "내 실손보험도 해당될까?"
   },
   {
     "title": "이번 주 출퇴근 체크, 서울 지하철은 25일·기차는 26일부터 늦을 수 있어요",
@@ -66,7 +72,9 @@
     "tab": "생활",
     "todo": "24일 저녁 지하철 교섭 결과부터 확인하고, 25일 출근은 일찍 나서요.",
     "updated": "2026-11-22",
-    "keyword": "지하철 파업"
+    "keyword": "지하철 파업",
+    "card": "출근|체크",
+    "cardSub": "지하철·기차가 늦는 주, 뭘 확인할까?"
   },
   {
     "title": "블랙프라이데이, 지금 사면 손해일 수도 있어요",
@@ -79,7 +87,9 @@
     "author": "새콤기자",
     "name": "블프",
     "tab": "생활",
-    "todo": "결제 전에 11월 23일 라이브 혜택 조건 다섯 가지를 확인해요."
+    "todo": "결제 전에 11월 23일 라이브 혜택 조건 다섯 가지를 확인해요.",
+    "card": "블프|손해?",
+    "cardSub": "지금 사면 손해일 수도 있어요"
   },
   {
     "title": "수능 안 본 어른도 받는다, CGV 영화·콤보 할인",
@@ -92,7 +102,9 @@
     "author": "새콤기자",
     "name": "CGV",
     "tab": "생활",
-    "todo": "예매 전에 받을 수 있는 쿠폰부터 확인해요."
+    "todo": "예매 전에 받을 수 있는 쿠폰부터 확인해요.",
+    "card": "어른도|할인",
+    "cardSub": "수능 안 봐도 받는 CGV 영화·콤보"
   },
   {
     "title": "수능 D-2, 안경 전수점검·단추 스티커…정부 추가 대책 정리",
@@ -104,7 +116,9 @@
     "mins": 4,
     "author": "새콤기자",
     "name": "수능",
-    "tab": "생활"
+    "tab": "생활",
+    "card": "안경|전수점검",
+    "cardSub": "수능 D-2, 정부 추가 대책은?"
   },
   {
     "title": "코인원 상담 외주업체 해킹…상담 때 남긴 주민번호·계좌번호까지 새어 나갔어요",
@@ -115,7 +129,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/coinone-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "코인원"
+    "keyword": "코인원",
+    "card": "상담 때|남긴 정보",
+    "cardSub": "코인원 외주업체 해킹, 뭐가 새어 나갔나"
   },
   {
     "title": "방탄소년단 6관왕…MMA2026 대상 5개, 누가 받았나",
@@ -126,7 +142,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/mma-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "MMA2026"
+    "keyword": "MMA2026",
+    "card": "6관왕",
+    "cardSub": "방탄소년단이 휩쓴 MMA, 대상은 누가?"
   },
   {
     "title": "\"취소표 구하려고\" 터미널 폭발물 허위 글…장난 글도 '공중협박죄'로 처벌돼요",
@@ -137,7 +155,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/threat-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "공중협박 (순위 연결 안 됨)"
+    "keyword": "공중협박 (순위 연결 안 됨)",
+    "card": "장난 글도|처벌",
+    "cardSub": "취소표 구하려다 입건된 20대 2명"
   },
   {
     "title": "노란우산 가입자 정보 '제3자 조회' 정황…7개 항목 유출 가능성",
@@ -148,7 +168,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/yellowumbrella-lead.png",
     "mins": 2,
     "author": "새콤기자",
-    "keyword": "노란우산"
+    "keyword": "노란우산",
+    "card": "7개|항목",
+    "cardSub": "노란우산, 내 정보도 조회됐을까?"
   },
   {
     "title": "미국 전역 항공기 이륙 4시간 20분 '올스톱'…인천발 미국행도 한때 결항",
@@ -159,7 +181,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/faastop-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "이륙"
+    "keyword": "이륙",
+    "card": "4시간|20분",
+    "cardSub": "미국 하늘길이 멈춘 이유는?"
   },
   {
     "title": "투모로우바이투게더, 서울 공연 마치고 16일 미니 9집 'PERFECT STORM' 낸다",
@@ -170,7 +194,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/txtstorm-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "투모로우바이투게더 (순위 연결 안 됨)"
+    "keyword": "투모로우바이투게더 (순위 연결 안 됨)",
+    "card": "미니|9집",
+    "cardSub": "투바투, 공연 끝나고 바로 새 앨범"
   },
   {
     "title": "소득 끊긴 프리랜서, 국민연금 ‘납부예외’ 신청 쉬워진다",
@@ -181,7 +207,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/pension-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "납부예외"
+    "keyword": "납부예외",
+    "card": "증명서|없이",
+    "cardSub": "프리랜서 국민연금 납부예외, 쉬워져요"
   },
   {
     "title": "강동원·김고은, 넷플릭스 사극 '혼: 삼각의 시간'에서 부부로 만나요",
@@ -192,7 +220,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/drama-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "강동원"
+    "keyword": "강동원",
+    "card": "넷플릭스|사극",
+    "cardSub": "강동원·김고은, 부부로 만나요"
   },
   {
     "title": "민속촌 '귀신 참교육' 아동학대 논란, 법은 어떻게 볼까",
@@ -203,7 +233,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/ghostedu-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "귀신 참교육 (순위 연결 안 됨)"
+    "keyword": "귀신 참교육 (순위 연결 안 됨)",
+    "card": "귀신|참교육",
+    "cardSub": "아동학대 논란, 법은 어떻게 볼까?"
   },
   {
     "title": "할인해 준 금액엔 ‘수수료 0원’…배민, 무엇이 바뀌나?",
@@ -214,7 +246,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/fee-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "수수료"
+    "keyword": "수수료",
+    "card": "수수료|0원",
+    "cardSub": "배민 할인 금액, 무엇이 바뀌나?"
   },
   {
     "title": "코인 거래소, 해킹 ‘의심’만 돼도 입출금 먼저 막는다",
@@ -225,7 +259,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/coin-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "입출금"
+    "keyword": "입출금",
+    "card": "의심만|돼도 멈춤",
+    "cardSub": "해킹 의심되면 코인 입출금부터 막아요"
   },
   {
     "title": "강동원·김고은, ‘백 년 원수’ 집안 부부로…넷플릭스 사극 ‘혼: 삼각의 시간’",
@@ -236,7 +272,9 @@
     "img": "https://piqlemuu.github.io/issue-piqle/drama-lead.png",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "강동원"
+    "keyword": "강동원",
+    "card": "백 년 원수가|부부가 됐다",
+    "cardSub": "강동원·김고은의 넷플릭스 사극"
   },
   {
     "title": "수능 준비물·입실 시간, 스마트안경 규정 총정리",
@@ -247,7 +285,9 @@
     "img": "assets/csat-ai-20261117-v1/image-05.jpg",
     "mins": 2,
     "author": "새콤기자",
-    "keyword": "수능"
+    "keyword": "수능",
+    "card": "수능|준비물",
+    "cardSub": "입실 시간과 스마트안경 규정까지"
   },
   {
     "title": "금융보안원 해킹, 무엇이 새어 나갔나",
@@ -258,7 +298,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "금융보안원"
+    "keyword": "금융보안원",
+    "card": "보안원|해킹",
+    "cardSub": "금융보안원, 무엇이 새어 나갔나?"
   },
   {
     "title": "전세사기 피해자 보증금 '최소 3분의 1' 보장, 13일 시행",
@@ -269,7 +311,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "전세사기"
+    "keyword": "전세사기",
+    "card": "최소|3분의 1",
+    "cardSub": "전세사기 피해 보증금, 얼마나 보장될까?"
   },
   {
     "title": "난임치료휴가 유급 2일→4일, 11월 27일부터",
@@ -280,7 +324,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "난임치료휴가"
+    "keyword": "난임치료휴가",
+    "card": "2일에서|4일로",
+    "cardSub": "난임치료휴가, 유급이 늘었어요"
   },
   {
     "title": "10월 가계대출 6.4조 원 늘어, 한 달 만에 다시 증가",
@@ -291,7 +337,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "가계대출"
+    "keyword": "가계대출",
+    "card": "6.4조 원|늘었다",
+    "cardSub": "10월 가계대출, 한 달 만에 다시 증가"
   },
   {
     "title": "지수·NCT·베이비몬스터 등 한국 5팀, 2027 코첼라 무대에 서요",
@@ -302,7 +350,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "코첼라"
+    "keyword": "코첼라",
+    "card": "한국|5팀",
+    "cardSub": "2027 코첼라 무대, 누가 서나?"
   },
   {
     "title": "보이스피싱 피해자, 생계비 최대 200만 원 받는다",
@@ -313,7 +363,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "피해자"
+    "keyword": "피해자",
+    "card": "최대|200만 원",
+    "cardSub": "보이스피싱 피해자가 받는 생계비"
   },
   {
     "title": "ITZY 채령, 데뷔 7년여 만에 솔로 앨범 'Lovesick' 발매",
@@ -324,7 +376,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "솔로"
+    "keyword": "솔로",
+    "card": "첫|솔로",
+    "cardSub": "ITZY 채령, 7년여 만의 홀로서기"
   },
   {
     "title": "\"밤 10시 이후 샤워 자제\" 공지문 논란, 물소리는 층간소음일까?",
@@ -335,7 +389,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "층간소음 (순위 연결 안 됨)"
+    "keyword": "층간소음 (순위 연결 안 됨)",
+    "card": "밤 10시|샤워 자제?",
+    "cardSub": "물소리도 층간소음일까"
   },
   {
     "title": "삼성 12년 만의 한국시리즈 우승",
@@ -346,7 +402,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "구자욱"
+    "keyword": "구자욱",
+    "card": "12년 만의|우승",
+    "cardSub": "삼성이 다시 한국시리즈 정상에"
   },
   {
     "title": "배민·쿠팡이츠 과징금 6,319억 원",
@@ -357,7 +415,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "과징금"
+    "keyword": "과징금",
+    "card": "6,319억|과징금",
+    "cardSub": "배민·쿠팡이츠, 배달앱 역대 최대"
   },
   {
     "title": "AI 구독료, 넷플릭스처럼 '고정비'가 됐다",
@@ -368,7 +428,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "AI"
+    "keyword": "AI",
+    "card": "AI는|못 끊는다?",
+    "cardSub": "넷플릭스처럼 고정비가 된 AI 구독료"
   },
   {
     "title": "있지 채령, 데뷔 7년 만에 첫 솔로 앨범 '러브식'",
@@ -379,7 +441,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "채령"
+    "keyword": "채령",
+    "card": "7년 만에|솔로",
+    "cardSub": "있지 채령의 첫 앨범 ‘러브식’"
   },
   {
     "title": "악뮤 강릉 콘서트 VIP석 '시야 제한' 논란",
@@ -390,7 +454,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "악뮤 콘서트"
+    "keyword": "악뮤 콘서트",
+    "card": "VIP석인데|안 보여요?",
+    "cardSub": "악뮤 강릉 콘서트 시야 제한 논란"
   },
   {
     "title": "듀스, 31년 만의 정규 4집…AI로 되살린 김성재 목소리",
@@ -401,7 +467,9 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "듀스"
+    "keyword": "듀스",
+    "card": "31년 만",
+    "cardSub": "AI로 되살린 목소리, 듀스 4집"
   },
   {
     "title": "\"밤 10시 이후 샤워 자제\"…층간소음 공지문 갑론을박",
@@ -412,6 +480,8 @@
     "img": "",
     "mins": 1,
     "author": "새콤기자",
-    "keyword": "층간소음"
+    "keyword": "층간소음",
+    "card": "샤워,|몇 시까지?",
+    "cardSub": "층간소음 공지문, 의견이 갈렸어요"
   }
 ]
